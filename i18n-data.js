@@ -159,13 +159,13 @@
     "Everything runs in your browser: paste a link, choose HD or SD, and the file lands on your device. We keep no copies of the videos you download.",
     "Privacy Policy",
     "Privacy Policy",
-    "Short version: no accounts, no stored videos, and only the minimum technical data needed to keep the service running.",
+    "No accounts or stored videos. We use analytics to measure visits.",
     "No accounts, no personal profiles",
     "You can use VidRidge without signing up. We never ask for your name, email or phone number, and we do not build profiles about you.",
     "Your videos are not stored",
     "Downloads are processed in transit and delivered straight to your device. We do not keep the videos or the links you submit.",
     "Cookies and technical data",
-    "We set one cookie to remember your language. Our host Cloudflare processes technical data such as IP address and browser type to keep the service fast and safe. We set no advertising or tracking cookies.",
+    "We use one cookie to remember your language. Cloudflare processes technical data to keep the service safe. Our analytics providers may process browser, device and page information to measure usage.",
     "Terms of Use",
     "Terms of Use",
     "By using VidRidge you agree to the points below. They exist to keep the service free and legal for everyone.",
@@ -242,7 +242,7 @@
     "TikTok downloader",
     "Instagram downloader",
     "Facebook downloader",
-    "We use Cloudflare Web Analytics: aggregate page counts without cookies. No cross-site tracking, no advertising profiles."
+    "We use Cloudflare Web Analytics for aggregated metrics and Histats to measure visits and current visitor activity. Histats may process technical data such as browser and page information."
   ];
 
   export const LOCALES = { en: EN };
@@ -270,13 +270,13 @@
     "Gjithçka funksionon në browserin tënd: ngjit një link, zgjidh HD ose SD dhe skedari shkon në pajisjen tënde. Nuk ruajmë kopje të videove që shkarkon.",
     "Politika e privatësisë",
     "Politika e privatësisë",
-    "Shkurt: pa llogari, pa video të ruajtura dhe vetëm të dhënat teknike minimale për ta mbajtur shërbimin në punë.",
+    "Pa llogari ose video të ruajtura. Përdorim analitikë për të matur vizitat.",
     "Pa llogari, pa profile personale",
     "Mund ta përdorësh VidRidge pa u regjistruar. Nuk kërkojmë kurrë emrin, emailin ose numrin e telefonit dhe nuk ndërtojmë profile për ty.",
     "Videot e tua nuk ruhen",
     "Shkarkimet përpunohen gjatë kalimit dhe dorëzohen direkt në pajisjen tënde. Nuk mbajmë videot apo linket që dërgon.",
     "Cookie-t dhe të dhënat teknike",
-    "Vendosim një cookie për të mbajtur mend gjuhën tënde. Ofruesi ynë Cloudflare përpunon të dhëna teknike si adresa IP dhe lloji i browserit për ta mbajtur shërbimin të shpejtë dhe të sigurt. Nuk vendosim cookie reklamimi ose gjurmimi.",
+    "Përdorim një cookie për të ruajtur gjuhën. Cloudflare përpunon të dhëna teknike për sigurinë e shërbimit. Ofruesit tanë të analitikës mund të përpunojnë të dhëna për shfletuesin, pajisjen dhe faqet e vizituara për të matur përdorimin.",
     "Kushtet e përdorimit",
     "Kushtet e përdorimit",
     "Duke përdorur VidRidge pranon pikat më poshtë. Ato ekzistojnë që shërbimi të mbetet falas dhe ligjor për të gjithë.",
@@ -353,7 +353,7 @@
     "Shkarkues TikTok",
     "Shkarkues Instagram",
     "Shkarkues Facebook",
-    "Përdorim Cloudflare Web Analytics: numërim faqesh agregat, pa cookies. Pa gjurmim ndër-faqe, pa profile reklamash."
+    "Përdorim Cloudflare Web Analytics për statistika të përgjithshme dhe Histats për matjen e vizitave dhe vizitorëve aktualë. Histats mund të përpunojë të dhëna teknike si informacioni i shfletuesit dhe faqet e vizituara."
   ];
   LOCALES.it = [
     'Piattaforme','Come funziona','Perché VidRidge','FAQ','Lingua','Gratis • Nessun login',
@@ -379,13 +379,13 @@
     "Tutto avviene nel tuo browser: incolla un link, scegli HD o SD e il file arriva sul tuo dispositivo. Non conserviamo copie dei video che scarichi.",
     "Informativa sulla privacy",
     "Informativa sulla privacy",
-    "In breve: nessun account, nessun video conservato e solo i dati tecnici minimi necessari a far funzionare il servizio.",
+    "Nessun account o video conservato. Usiamo strumenti di analisi per misurare le visite.",
     "Nessun account, nessun profilo personale",
     "Puoi usare VidRidge senza registrarti. Non chiediamo mai nome, email o numero di telefono e non creiamo profili su di te.",
     "I tuoi video non vengono conservati",
     "I download vengono elaborati durante il trasferimento e consegnati direttamente al tuo dispositivo. Non conserviamo i video né i link che invii.",
     "Cookie e dati tecnici",
-    "Impostiamo un solo cookie per ricordare la tua lingua. Il nostro provider Cloudflare elabora dati tecnici come indirizzo IP e tipo di browser per mantenere il servizio veloce e sicuro. Non impostiamo cookie pubblicitari o di tracciamento.",
+    "Usiamo un cookie per ricordare la lingua. Cloudflare tratta dati tecnici per proteggere il servizio. I nostri fornitori di analisi possono trattare informazioni sul browser, sul dispositivo e sulle pagine visitate per misurare l'utilizzo.",
     "Termini di utilizzo",
     "Termini di utilizzo",
     "Usando VidRidge accetti i punti seguenti. Servono a mantenere il servizio gratuito e legale per tutti.",
@@ -462,7 +462,7 @@
     "Downloader TikTok",
     "Downloader Instagram",
     "Downloader Facebook",
-    "Usiamo Cloudflare Web Analytics: conteggi aggregati senza cookie. Nessun tracciamento tra siti, nessun profilo pubblicitario."
+    "Usiamo Cloudflare Web Analytics per statistiche aggregate e Histats per misurare le visite e l'attività dei visitatori presenti. Histats può trattare dati tecnici come informazioni sul browser e sulle pagine visitate."
   ];
   LOCALES.de = [
     'Plattformen','So funktioniert\'s','Warum VidRidge','FAQ','Sprache','Kostenlos • Ohne Login',
@@ -488,13 +488,13 @@
     "Alles läuft in deinem Browser: Link einfügen, HD oder SD wählen, und die Datei landet auf deinem Gerät. Wir speichern keine Kopien der Videos.",
     "Datenschutzerklärung",
     "Datenschutzerklärung",
-    "Kurzfassung: keine Konten, keine gespeicherten Videos und nur die minimalen technischen Daten, die für den Betrieb nötig sind.",
+    "Keine Konten oder gespeicherten Videos. Wir verwenden Analysedienste, um Besuche zu messen.",
     "Keine Konten, keine Profile",
     "Du kannst VidRidge ohne Registrierung nutzen. Wir fragen nie nach Name, E-Mail oder Telefonnummer und erstellen keine Profile über dich.",
     "Deine Videos werden nicht gespeichert",
     "Downloads werden während der Übertragung verarbeitet und direkt an dein Gerät geliefert. Wir behalten weder die Videos noch die eingereichten Links.",
     "Cookies und technische Daten",
-    "Wir setzen ein einziges Cookie, um deine Sprache zu merken. Unser Hoster Cloudflare verarbeitet technische Daten wie IP-Adresse und Browsertyp, damit der Dienst schnell und sicher bleibt. Wir setzen keine Werbe- oder Tracking-Cookies.",
+    "Wir verwenden ein Cookie, um die Sprache zu speichern. Cloudflare verarbeitet technische Daten, um den Dienst zu schützen. Unsere Analyseanbieter können Browser-, Geräte- und Seiteninformationen verarbeiten, um die Nutzung zu messen.",
     "Nutzungsbedingungen",
     "Nutzungsbedingungen",
     "Mit der Nutzung von VidRidge akzeptierst du die folgenden Punkte. Sie halten den Dienst kostenlos und rechtlich sauber.",
@@ -571,7 +571,7 @@
     "TikTok-Downloader",
     "Instagram-Downloader",
     "Facebook-Downloader",
-    "Wir nutzen Cloudflare Web Analytics: aggregierte Seitenaufrufe ohne Cookies. Kein siteübergreifendes Tracking, keine Werbeprofile."
+    "Wir verwenden Cloudflare Web Analytics für aggregierte Statistiken und Histats zur Messung von Besuchen und aktueller Besucheraktivität. Histats kann technische Daten wie Browser- und Seiteninformationen verarbeiten."
   ];
   LOCALES.fr = [
     'Plateformes','Comment ça marche','Pourquoi VidRidge','FAQ','Langue','Gratuit • Sans connexion',
@@ -597,13 +597,13 @@
     "Tout se passe dans votre navigateur : collez un lien, choisissez HD ou SD, et le fichier arrive sur votre appareil. Nous ne conservons aucune copie des vidéos.",
     "Politique de confidentialité",
     "Politique de confidentialité",
-    "En bref : aucun compte, aucune vidéo conservée et seulement les données techniques minimales nécessaires au fonctionnement du service.",
+    "Aucun compte ni vidéo conservée. Nous utilisons des outils d’analyse pour mesurer les visites.",
     "Aucun compte, aucun profil",
     "Vous pouvez utiliser VidRidge sans inscription. Nous ne demandons jamais votre nom, e-mail ou téléphone et nous ne créons pas de profil sur vous.",
     "Vos vidéos ne sont pas conservées",
     "Les téléchargements sont traités pendant le transfert et livrés directement à votre appareil. Nous ne gardons ni les vidéos ni les liens envoyés.",
     "Cookies et données techniques",
-    "Nous déposons un seul cookie pour mémoriser votre langue. Notre hébergeur Cloudflare traite des données techniques comme l'adresse IP et le type de navigateur pour garder le service rapide et sûr. Aucun cookie publicitaire ou de suivi n'est déposé.",
+    "Nous utilisons un cookie pour mémoriser la langue. Cloudflare traite des données techniques pour sécuriser le service. Nos fournisseurs d’analyse peuvent traiter des informations sur le navigateur, l’appareil et les pages consultées pour mesurer l’utilisation.",
     "Conditions d'utilisation",
     "Conditions d'utilisation",
     "En utilisant VidRidge, vous acceptez les points ci-dessous. Ils permettent de garder le service gratuit et légal pour tous.",
@@ -680,7 +680,7 @@
     "Téléchargeur TikTok",
     "Téléchargeur Instagram",
     "Téléchargeur Facebook",
-    "Nous utilisons Cloudflare Web Analytics : des comptages agrégés, sans cookies. Aucun suivi entre sites, aucun profil publicitaire."
+    "Nous utilisons Cloudflare Web Analytics pour des statistiques agrégées et Histats pour mesurer les visites et l’activité des visiteurs en ligne. Histats peut traiter des données techniques telles que le navigateur et les pages consultées."
   ];
   LOCALES.es = [
     'Plataformas','Cómo funciona','Por qué VidRidge','FAQ','Idioma','Gratis • Sin registro',
@@ -706,13 +706,13 @@
     "Todo ocurre en tu navegador: pega un enlace, elige HD o SD y el archivo llega a tu dispositivo. No guardamos copias de los videos que descargas.",
     "Política de privacidad",
     "Política de privacidad",
-    "En resumen: sin cuentas, sin videos guardados y solo los datos técnicos mínimos para que el servicio funcione.",
+    "No hay cuentas ni videos almacenados. Usamos herramientas de análisis para medir las visitas.",
     "Sin cuentas ni perfiles",
     "Puedes usar VidRidge sin registrarte. Nunca pedimos tu nombre, correo o teléfono y no creamos perfiles sobre ti.",
     "Tus videos no se guardan",
     "Las descargas se procesan durante el tránsito y se entregan directamente a tu dispositivo. No conservamos los videos ni los enlaces que envías.",
     "Cookies y datos técnicos",
-    "Usamos una sola cookie para recordar tu idioma. Nuestro proveedor Cloudflare procesa datos técnicos como la dirección IP y el tipo de navegador para mantener el servicio rápido y seguro. No usamos cookies publicitarias ni de seguimiento.",
+    "Usamos una cookie para recordar el idioma. Cloudflare procesa datos técnicos para proteger el servicio. Nuestros proveedores de analítica pueden procesar información del navegador, el dispositivo y las páginas visitadas para medir el uso.",
     "Términos de uso",
     "Términos de uso",
     "Al usar VidRidge aceptas los siguientes puntos. Existen para mantener el servicio gratis y legal para todos.",
@@ -789,7 +789,7 @@
     "Descargador TikTok",
     "Descargador Instagram",
     "Descargador Facebook",
-    "Usamos Cloudflare Web Analytics: recuentos agregados sin cookies. Sin seguimiento entre sitios ni perfiles publicitarios."
+    "Usamos Cloudflare Web Analytics para métricas agregadas y Histats para medir las visitas y la actividad de los visitantes actuales. Histats puede procesar datos técnicos como información del navegador y las páginas visitadas."
   ];
   LOCALES.pt = [
     'Plataformas','Como funciona','Por que VidRidge','FAQ','Idioma','Grátis • Sem login',
@@ -815,13 +815,13 @@
     "Tudo acontece no seu navegador: cole um link, escolha HD ou SD e o ficheiro chega ao seu dispositivo. Não guardamos cópias dos vídeos que descarrega.",
     "Política de privacidade",
     "Política de privacidade",
-    "Resumo: sem contas, sem vídeos guardados e apenas os dados técnicos mínimos para o serviço funcionar.",
+    "Sem contas ou vídeos guardados. Usamos ferramentas de análise para medir visitas.",
     "Sem contas nem perfis",
     "Pode usar o VidRidge sem registo. Nunca pedimos nome, email ou telefone e não criamos perfis sobre si.",
     "Os seus vídeos não são guardados",
     "As descargas são processadas durante a transferência e entregues diretamente ao seu dispositivo. Não guardamos os vídeos nem os links enviados.",
     "Cookies e dados técnicos",
-    "Usamos um único cookie para memorizar o seu idioma. O nosso fornecedor Cloudflare processa dados técnicos como endereço IP e tipo de navegador para manter o serviço rápido e seguro. Não usamos cookies de publicidade ou rastreamento.",
+    "Usamos um cookie para lembrar o idioma. A Cloudflare processa dados técnicos para manter o serviço seguro. Nossos fornecedores de análise podem processar informações sobre o navegador, o dispositivo e as páginas visitadas para medir o uso.",
     "Termos de utilização",
     "Termos de utilização",
     "Ao usar o VidRidge aceita os pontos abaixo. Existem para manter o serviço gratuito e legal para todos.",
@@ -898,7 +898,7 @@
     "Baixador TikTok",
     "Baixador Instagram",
     "Baixador Facebook",
-    "Usamos o Cloudflare Web Analytics: contagens agregadas sem cookies. Sem rastreio entre sites, sem perfis publicitários."
+    "Usamos o Cloudflare Web Analytics para métricas agregadas e o Histats para medir visitas e a atividade dos visitantes atuais. O Histats pode processar dados técnicos, como informações do navegador e das páginas visitadas."
   ];
   LOCALES.tr = [
     'Platformlar','Nasıl çalışır','Neden VidRidge','SSS','Dil','Ücretsiz • Giriş yok',
@@ -924,13 +924,13 @@
     "Her şey tarayıcınızda çalışır: bağlantıyı yapıştırın, HD veya SD seçin, dosya cihazınıza insin. İndirdiğiniz videoların kopyalarını tutmuyoruz.",
     "Gizlilik Politikası",
     "Gizlilik Politikası",
-    "Kısaca: hesap yok, saklanan video yok ve hizmetin çalışması için gereken en az teknik veri.",
+    "Hesap veya saklanan video yok. Ziyaretleri ölçmek için analiz araçları kullanıyoruz.",
     "Hesap yok, profil yok",
     "VidRidge'i kayıt olmadan kullanabilirsiniz. Adınızı, e-postanızı veya telefon numaranızı asla istemeyiz ve hakkınızda profil oluşturmayız.",
     "Videolarınız saklanmaz",
     "İndirmeler aktarım sırasında işlenir ve doğrudan cihazınıza teslim edilir. Videoları veya gönderdiğiniz bağlantıları saklamayız.",
     "Çerezler ve teknik veriler",
-    "Dilinizi hatırlamak için tek bir çerez kullanıyoruz. Barındırıcımız Cloudflare, hizmeti hızlı ve güvenli tutmak için IP adresi ve tarayıcı türü gibi teknik verileri işler. Reklam veya izleme çerezi kullanmıyoruz.",
+    "Dili hatırlamak için bir çerez kullanıyoruz. Cloudflare hizmeti güvenli tutmak için teknik verileri işler. Analiz sağlayıcılarımız kullanımı ölçmek için tarayıcı, cihaz ve ziyaret edilen sayfa bilgilerini işleyebilir.",
     "Kullanım Koşulları",
     "Kullanım Koşulları",
     "VidRidge'i kullanarak aşağıdaki maddeleri kabul edersiniz. Bunlar hizmeti herkes için ücretsiz ve yasal tutmak içindir.",
@@ -1007,7 +1007,7 @@
     "TikTok indirici",
     "Instagram indirici",
     "Facebook indirici",
-    "Cloudflare Web Analytics kullanıyoruz: çerezsiz, toplu sayfa sayımları. Siteler arası izleme ve reklam profili yok."
+    "Toplu istatistikler için Cloudflare Web Analytics, ziyaretleri ve o anki ziyaretçi etkinliğini ölçmek için Histats kullanıyoruz. Histats, tarayıcı ve ziyaret edilen sayfalar gibi teknik verileri işleyebilir."
   ];
   LOCALES.ar = [
     'المنصات','كيف يعمل','لماذا VidRidge','الأسئلة الشائعة','اللغة','مجاني • بدون تسجيل',
@@ -1033,13 +1033,13 @@
     "كل شيء يعمل في متصفحك: الصق رابطاً، اختر HD أو SD، ويصل الملف إلى جهازك. لا نحتفظ بأي نسخ من الفيديوهات التي تنزّلها.",
     "سياسة الخصوصية",
     "سياسة الخصوصية",
-    "باختصار: لا حسابات، ولا فيديوهات محفوظة، وفقط الحد الأدنى من البيانات التقنية لتشغيل الخدمة.",
+    "لا توجد حسابات أو فيديوهات محفوظة. نستخدم أدوات التحليل لقياس الزيارات.",
     "لا حسابات ولا ملفات شخصية",
     "يمكنك استخدام VidRidge دون تسجيل. لا نطلب اسمك أو بريدك أو رقم هاتفك أبداً، ولا ننشئ ملفات شخصية عنك.",
     "فيديوهاتك لا تُحفظ",
     "تتم معالجة التنزيلات أثناء النقل وتُسلَّم مباشرة إلى جهازك. لا نحتفظ بالفيديوهات ولا بالروابط التي ترسلها.",
     "ملفات تعريف الارتباط والبيانات التقنية",
-    "نستخدم ملف تعريف ارتباط واحداً لتذكّر لغتك. يعالج مزوّد الاستضافة Cloudflare بيانات تقنية مثل عنوان IP ونوع المتصفح للحفاظ على سرعة الخدمة وأمانها. لا نستخدم ملفات إعلانية أو تتبّع.",
+    "نستخدم ملف تعريف ارتباط واحدًا لتذكّر اللغة. تعالج Cloudflare بيانات تقنية لحماية الخدمة. قد يعالج مزودو التحليلات معلومات المتصفح والجهاز والصفحات التي تمت زيارتها لقياس الاستخدام.",
     "شروط الاستخدام",
     "شروط الاستخدام",
     "باستخدامك VidRidge فإنك توافق على النقاط التالية. وهي موجودة لإبقاء الخدمة مجانية وقانونية للجميع.",
@@ -1116,6 +1116,6 @@
     "تنزيل TikTok",
     "تنزيل Instagram",
     "تنزيل Facebook",
-    "نستخدم Cloudflare Web Analytics: إحصاءات صفحات مجمّعة بلا ملفات تعريف ارتباط. بلا تتبّع بين المواقع وبلا ملفات إعلانية."
+    "نستخدم Cloudflare Web Analytics للإحصاءات المجمّعة وHistats لقياس الزيارات ونشاط الزوار الحاليين. قد يعالج Histats بيانات تقنية مثل معلومات المتصفح والصفحات التي تمت زيارتها."
   ];
   /* @@LANGUAGES@@ */
