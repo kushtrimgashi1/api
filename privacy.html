@@ -13,8 +13,9 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <style>@supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}}</style>
 <title>Privacy Policy — VidRidge</title>
-<meta name="description" content="Short version: no accounts, no stored videos, and only the minimum technical data needed to keep the service running.">
+<meta name="description" content="No accounts or stored videos. Learn how VidRidge uses analytics to measure visits.">
 <script type="module" src="/i18n.js"></script>
+<script src="/histats.js" defer></script>
 <style>
   :root{--bg:#f7f5f1;--card:#fff;--fg:#14110e;--muted:#8a857d;--border:#e7e2d8;--accent:#e11d24;--soft:#f1ede4}
   @media (prefers-color-scheme:dark){:root{--bg:#0e0d0b;--card:#171512;--fg:#f5f2ea;--muted:#9b958a;--border:#2a271f;--accent:#f87171;--soft:#1f1c17}}
@@ -54,7 +55,7 @@
   </header>
   <main>
     <h1 data-i18n="privacy.h1">Privacy Policy</h1>
-    <p class="lead" data-i18n="privacy.lead">Short version: no accounts, no stored videos, and only the minimum technical data needed to keep the service running.</p>
+    <p class="lead" data-i18n="privacy.lead">Short version: no accounts or stored videos. We use analytics to measure visits.</p>
     <section>
       <h2 data-i18n="privacy.s1t">No accounts, no personal profiles</h2>
       <p data-i18n="privacy.s1d">You can use VidRidge without signing up. We never ask for your name, email or phone number, and we do not build profiles about you.</p>
@@ -65,8 +66,8 @@
     </section>
     <section>
       <h2 data-i18n="privacy.s3t">Cookies and technical data</h2>
-      <p data-i18n="privacy.s3d">We set one cookie to remember your language. Our host Cloudflare processes technical data such as IP address and browser type to keep the service fast and safe. We set no advertising or tracking cookies.</p>
-<p data-i18n="privacy.analytics">We use Cloudflare Web Analytics: aggregate page counts without cookies. No cross-site tracking, no advertising profiles.</p>
+      <p data-i18n="privacy.s3d">We use one cookie to remember your language. Cloudflare processes technical data to keep the service safe. Our analytics providers may process browser, device and page information to measure usage.</p>
+<p data-i18n="privacy.analytics">We use Cloudflare Web Analytics for aggregated metrics and Histats to measure visits and current visitor activity. Histats may process technical data such as browser and page information.</p>
     </section>
     <p class="contact" data-i18n="page.contact">Questions? Write to hello@vidridge.com.</p>
   </main>
