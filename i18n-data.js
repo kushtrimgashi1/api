@@ -242,7 +242,7 @@
     "TikTok downloader",
     "Instagram downloader",
     "Facebook downloader",
-    "We use Cloudflare Web Analytics for aggregated metrics and Histats to measure visits and current visitor activity. Histats may process technical data such as browser and page information."
+    "We use Cloudflare Web Analytics, Histats and Umami to measure visits and activity. These analytics providers may process technical browser, device and page information."
   ];
 
   export const LOCALES = { en: EN };
@@ -353,7 +353,7 @@
     "Shkarkues TikTok",
     "Shkarkues Instagram",
     "Shkarkues Facebook",
-    "Përdorim Cloudflare Web Analytics për statistika të përgjithshme dhe Histats për matjen e vizitave dhe vizitorëve aktualë. Histats mund të përpunojë të dhëna teknike si informacioni i shfletuesit dhe faqet e vizituara."
+    "Përdorim Cloudflare Web Analytics, Histats dhe Umami për të matur vizitat dhe aktivitetin. Këta ofrues analitikë mund të përpunojnë të dhëna teknike për shfletuesin, pajisjen dhe faqet e vizituara."
   ];
   LOCALES.it = [
     'Piattaforme','Come funziona','Perché VidRidge','FAQ','Lingua','Gratis • Nessun login',
@@ -462,7 +462,7 @@
     "Downloader TikTok",
     "Downloader Instagram",
     "Downloader Facebook",
-    "Usiamo Cloudflare Web Analytics per statistiche aggregate e Histats per misurare le visite e l'attività dei visitatori presenti. Histats può trattare dati tecnici come informazioni sul browser e sulle pagine visitate."
+    "Usiamo Cloudflare Web Analytics, Histats e Umami per misurare visite e attività. Questi fornitori possono trattare dati tecnici sul browser, il dispositivo e le pagine visitate."
   ];
   LOCALES.de = [
     'Plattformen','So funktioniert\'s','Warum VidRidge','FAQ','Sprache','Kostenlos • Ohne Login',
@@ -571,7 +571,7 @@
     "TikTok-Downloader",
     "Instagram-Downloader",
     "Facebook-Downloader",
-    "Wir verwenden Cloudflare Web Analytics für aggregierte Statistiken und Histats zur Messung von Besuchen und aktueller Besucheraktivität. Histats kann technische Daten wie Browser- und Seiteninformationen verarbeiten."
+    "Wir verwenden Cloudflare Web Analytics, Histats und Umami zur Messung von Besuchen und Aktivitäten. Diese Anbieter können technische Informationen zu Browser, Gerät und besuchten Seiten verarbeiten."
   ];
   LOCALES.fr = [
     'Plateformes','Comment ça marche','Pourquoi VidRidge','FAQ','Langue','Gratuit • Sans connexion',
@@ -680,7 +680,7 @@
     "Téléchargeur TikTok",
     "Téléchargeur Instagram",
     "Téléchargeur Facebook",
-    "Nous utilisons Cloudflare Web Analytics pour des statistiques agrégées et Histats pour mesurer les visites et l’activité des visiteurs en ligne. Histats peut traiter des données techniques telles que le navigateur et les pages consultées."
+    "Nous utilisons Cloudflare Web Analytics, Histats et Umami pour mesurer les visites et l’activité. Ces fournisseurs peuvent traiter des données techniques sur le navigateur, l’appareil et les pages consultées."
   ];
   LOCALES.es = [
     'Plataformas','Cómo funciona','Por qué VidRidge','FAQ','Idioma','Gratis • Sin registro',
@@ -789,7 +789,7 @@
     "Descargador TikTok",
     "Descargador Instagram",
     "Descargador Facebook",
-    "Usamos Cloudflare Web Analytics para métricas agregadas y Histats para medir las visitas y la actividad de los visitantes actuales. Histats puede procesar datos técnicos como información del navegador y las páginas visitadas."
+    "Usamos Cloudflare Web Analytics, Histats y Umami para medir visitas y actividad. Estos proveedores pueden procesar datos técnicos del navegador, el dispositivo y las páginas visitadas."
   ];
   LOCALES.pt = [
     'Plataformas','Como funciona','Por que VidRidge','FAQ','Idioma','Grátis • Sem login',
@@ -898,7 +898,7 @@
     "Baixador TikTok",
     "Baixador Instagram",
     "Baixador Facebook",
-    "Usamos o Cloudflare Web Analytics para métricas agregadas e o Histats para medir visitas e a atividade dos visitantes atuais. O Histats pode processar dados técnicos, como informações do navegador e das páginas visitadas."
+    "Usamos o Cloudflare Web Analytics, o Histats e o Umami para medir visitas e atividade. Estes fornecedores podem processar dados técnicos do navegador, dispositivo e páginas visitadas."
   ];
   LOCALES.tr = [
     'Platformlar','Nasıl çalışır','Neden VidRidge','SSS','Dil','Ücretsiz • Giriş yok',
@@ -1007,7 +1007,7 @@
     "TikTok indirici",
     "Instagram indirici",
     "Facebook indirici",
-    "Toplu istatistikler için Cloudflare Web Analytics, ziyaretleri ve o anki ziyaretçi etkinliğini ölçmek için Histats kullanıyoruz. Histats, tarayıcı ve ziyaret edilen sayfalar gibi teknik verileri işleyebilir."
+    "Ziyaretleri ve etkinliği ölçmek için Cloudflare Web Analytics, Histats ve Umami kullanıyoruz. Bu sağlayıcılar tarayıcı, cihaz ve ziyaret edilen sayfa bilgileri gibi teknik verileri işleyebilir."
   ];
   LOCALES.ar = [
     'المنصات','كيف يعمل','لماذا VidRidge','الأسئلة الشائعة','اللغة','مجاني • بدون تسجيل',
@@ -1116,6 +1116,6 @@
     "تنزيل TikTok",
     "تنزيل Instagram",
     "تنزيل Facebook",
-    "نستخدم Cloudflare Web Analytics للإحصاءات المجمّعة وHistats لقياس الزيارات ونشاط الزوار الحاليين. قد يعالج Histats بيانات تقنية مثل معلومات المتصفح والصفحات التي تمت زيارتها."
+    "نستخدم Cloudflare Web Analytics وHistats وUmami لقياس الزيارات والنشاط. قد يعالج هؤلاء مزودو التحليلات بيانات تقنية عن المتصفح والجهاز والصفحات التي تمت زيارتها."
   ];
   /* @@LANGUAGES@@ */
