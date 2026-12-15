@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="sq">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="referrer" content="no-referrer">
+    <title>Hyrje private — VidRidge Analytics</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/analytics/login.css">
+    <script src="/analytics/login.js" defer></script>
+  </head>
+  <body>
+    <main class="login-layout">
+      <a class="brand" href="/" aria-label="VidRidge">
+        <span class="brand-icon" aria-hidden="true">V</span>
+        <span>VidRidge<span class="brand-light"> / Analytics</span></span>
+      </a>
+      <section class="login-card" aria-labelledby="loginTitle">
+        <div class="lock-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg>
+        </div>
+        <p class="eyebrow">PANEL PRIVAT</p>
+        <h1 id="loginTitle">Hyr në analytics</h1>
+        <p class="intro">Kjo hapësirë është vetëm për administratorin e VidRidge.</p>
+        <form id="loginForm">
+          <label for="username">Përdoruesi</label>
+          <input id="username" name="username" autocomplete="username" required maxlength="100">
+          <label for="password">Fjalëkalimi</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="256">
+          <p class="error" id="loginError" role="alert" hidden></p>
+          <button type="submit" id="submitButton">Hyr në panel <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="secure-note"><span></span> Lidhje e sigurt · Sesioni mbyllet pas 8 orësh</p>
+      </section>
+      <a class="back-link" href="/">← Kthehu te VidRidge</a>
+    </main>
+  </body>
+</html>

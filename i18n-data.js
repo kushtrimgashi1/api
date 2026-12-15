@@ -165,7 +165,7 @@
     "Your videos are not stored",
     "Downloads are processed in transit and delivered straight to your device. We do not keep the videos or the links you submit.",
     "Cookies and technical data",
-    "We use one cookie to remember your language. Cloudflare processes technical data to keep the service safe. Our analytics providers may process browser, device and page information to measure usage.",
+    "We use a cookie to remember your language and first-party analytics cookies to count anonymous visits and understand popular pages. Analytics cookies hold a random browser ID for up to one year and a session ID that expires after 30 minutes of inactivity. We do not store IP addresses or submitted video links in analytics. Analytics data is stored by VidRidge in its Cloudflare database.",
     "Terms of Use",
     "Terms of Use",
     "By using VidRidge you agree to the points below. They exist to keep the service free and legal for everyone.",
@@ -242,7 +242,7 @@
     "TikTok downloader",
     "Instagram downloader",
     "Facebook downloader",
-    "We use Cloudflare Web Analytics, Histats and Umami to measure visits and activity. These analytics providers may process technical browser, device and page information."
+    "VidRidge operates its own analytics to measure page views, visits, referral sources, approximate country, browser and device type. A random identifier stored in a first-party cookie distinguishes returning browsers; IP addresses are not stored in analytics records."
   ];
 
   export const LOCALES = { en: EN };
@@ -276,7 +276,7 @@
     "Videot e tua nuk ruhen",
     "Shkarkimet përpunohen gjatë kalimit dhe dorëzohen direkt në pajisjen tënde. Nuk mbajmë videot apo linket që dërgon.",
     "Cookie-t dhe të dhënat teknike",
-    "Përdorim një cookie për të ruajtur gjuhën. Cloudflare përpunon të dhëna teknike për sigurinë e shërbimit. Ofruesit tanë të analitikës mund të përpunojnë të dhëna për shfletuesin, pajisjen dhe faqet e vizituara për të matur përdorimin.",
+    "Përdorim një cookie për gjuhën dhe cookie analitike të palës së parë për vizitat. Ato përdorin një ID të rastësishme të shfletuesit deri në një vit dhe një ID sesioni që skadon pas 30 minutash pasiviteti. IP-të dhe linket e videove nuk ruhen në analitikë; të dhënat ruhen nga VidRidge në Cloudflare.",
     "Kushtet e përdorimit",
     "Kushtet e përdorimit",
     "Duke përdorur VidRidge pranon pikat më poshtë. Ato ekzistojnë që shërbimi të mbetet falas dhe ligjor për të gjithë.",
@@ -353,7 +353,7 @@
     "Shkarkues TikTok",
     "Shkarkues Instagram",
     "Shkarkues Facebook",
-    "Përdorim Cloudflare Web Analytics, Histats dhe Umami për të matur vizitat dhe aktivitetin. Këta ofrues analitikë mund të përpunojnë të dhëna teknike për shfletuesin, pajisjen dhe faqet e vizituara."
+    "VidRidge përdor analitikë të vetën për të matur shikimet, vizitat, burimet e trafikut, shtetin e përafërt, shfletuesin dhe llojin e pajisjes. Një identifikues i rastësishëm në cookie dallon shfletuesit që kthehen; adresat IP nuk ruhen në regjistrat analitikë."
   ];
   LOCALES.it = [
     'Piattaforme','Come funziona','Perché VidRidge','FAQ','Lingua','Gratis • Nessun login',
@@ -385,7 +385,7 @@
     "I tuoi video non vengono conservati",
     "I download vengono elaborati durante il trasferimento e consegnati direttamente al tuo dispositivo. Non conserviamo i video né i link che invii.",
     "Cookie e dati tecnici",
-    "Usiamo un cookie per ricordare la lingua. Cloudflare tratta dati tecnici per proteggere il servizio. I nostri fornitori di analisi possono trattare informazioni sul browser, sul dispositivo e sulle pagine visitate per misurare l'utilizzo.",
+    "Usiamo un cookie per la lingua e cookie analitici proprietari per contare le visite. Usano un ID casuale del browser per un massimo di un anno e un ID di sessione che scade dopo 30 minuti di inattività. Gli IP e i link video non vengono salvati nei dati analitici, conservati da VidRidge su Cloudflare.",
     "Termini di utilizzo",
     "Termini di utilizzo",
     "Usando VidRidge accetti i punti seguenti. Servono a mantenere il servizio gratuito e legale per tutti.",
@@ -462,7 +462,7 @@
     "Downloader TikTok",
     "Downloader Instagram",
     "Downloader Facebook",
-    "Usiamo Cloudflare Web Analytics, Histats e Umami per misurare visite e attività. Questi fornitori possono trattare dati tecnici sul browser, il dispositivo e le pagine visitate."
+    "VidRidge gestisce le proprie analisi per misurare visualizzazioni, visite, fonti di traffico, paese approssimativo, browser e tipo di dispositivo. Un identificatore casuale in un cookie proprietario distingue i browser di ritorno; gli indirizzi IP non vengono salvati nei dati analitici."
   ];
   LOCALES.de = [
     'Plattformen','So funktioniert\'s','Warum VidRidge','FAQ','Sprache','Kostenlos • Ohne Login',
@@ -494,7 +494,7 @@
     "Deine Videos werden nicht gespeichert",
     "Downloads werden während der Übertragung verarbeitet und direkt an dein Gerät geliefert. Wir behalten weder die Videos noch die eingereichten Links.",
     "Cookies und technische Daten",
-    "Wir verwenden ein Cookie, um die Sprache zu speichern. Cloudflare verarbeitet technische Daten, um den Dienst zu schützen. Unsere Analyseanbieter können Browser-, Geräte- und Seiteninformationen verarbeiten, um die Nutzung zu messen.",
+    "Wir verwenden ein Cookie für die Sprache und eigene Analyse-Cookies, um Besuche zu zählen. Sie nutzen eine zufällige Browser-ID für bis zu ein Jahr und eine Sitzungs-ID, die nach 30 Minuten Inaktivität abläuft. IP-Adressen und Videolinks werden nicht in Analysedaten gespeichert; diese werden von VidRidge in Cloudflare gespeichert.",
     "Nutzungsbedingungen",
     "Nutzungsbedingungen",
     "Mit der Nutzung von VidRidge akzeptierst du die folgenden Punkte. Sie halten den Dienst kostenlos und rechtlich sauber.",
@@ -571,7 +571,7 @@
     "TikTok-Downloader",
     "Instagram-Downloader",
     "Facebook-Downloader",
-    "Wir verwenden Cloudflare Web Analytics, Histats und Umami zur Messung von Besuchen und Aktivitäten. Diese Anbieter können technische Informationen zu Browser, Gerät und besuchten Seiten verarbeiten."
+    "VidRidge betreibt eine eigene Analyse für Seitenaufrufe, Besuche, Zugriffsquellen, ungefähres Land, Browser und Gerätetyp. Eine zufällige Kennung in einem Erstanbieter-Cookie erkennt wiederkehrende Browser; IP-Adressen werden nicht in Analysedaten gespeichert."
   ];
   LOCALES.fr = [
     'Plateformes','Comment ça marche','Pourquoi VidRidge','FAQ','Langue','Gratuit • Sans connexion',
@@ -603,7 +603,7 @@
     "Vos vidéos ne sont pas conservées",
     "Les téléchargements sont traités pendant le transfert et livrés directement à votre appareil. Nous ne gardons ni les vidéos ni les liens envoyés.",
     "Cookies et données techniques",
-    "Nous utilisons un cookie pour mémoriser la langue. Cloudflare traite des données techniques pour sécuriser le service. Nos fournisseurs d’analyse peuvent traiter des informations sur le navigateur, l’appareil et les pages consultées pour mesurer l’utilisation.",
+    "Nous utilisons un cookie pour la langue et des cookies analytiques propriétaires pour compter les visites. Ils utilisent un identifiant aléatoire du navigateur pendant un an maximum et un identifiant de session qui expire après 30 minutes d’inactivité. Les adresses IP et les liens vidéo ne sont pas enregistrés dans les données analytiques stockées par VidRidge sur Cloudflare.",
     "Conditions d'utilisation",
     "Conditions d'utilisation",
     "En utilisant VidRidge, vous acceptez les points ci-dessous. Ils permettent de garder le service gratuit et légal pour tous.",
@@ -680,7 +680,7 @@
     "Téléchargeur TikTok",
     "Téléchargeur Instagram",
     "Téléchargeur Facebook",
-    "Nous utilisons Cloudflare Web Analytics, Histats et Umami pour mesurer les visites et l’activité. Ces fournisseurs peuvent traiter des données techniques sur le navigateur, l’appareil et les pages consultées."
+    "VidRidge utilise ses propres outils d’analyse pour mesurer les pages vues, les visites, les sources de trafic, le pays approximatif, le navigateur et le type d’appareil. Un identifiant aléatoire dans un cookie propriétaire distingue les navigateurs récurrents ; les adresses IP ne sont pas enregistrées dans les données analytiques."
   ];
   LOCALES.es = [
     'Plataformas','Cómo funciona','Por qué VidRidge','FAQ','Idioma','Gratis • Sin registro',
@@ -712,7 +712,7 @@
     "Tus videos no se guardan",
     "Las descargas se procesan durante el tránsito y se entregan directamente a tu dispositivo. No conservamos los videos ni los enlaces que envías.",
     "Cookies y datos técnicos",
-    "Usamos una cookie para recordar el idioma. Cloudflare procesa datos técnicos para proteger el servicio. Nuestros proveedores de analítica pueden procesar información del navegador, el dispositivo y las páginas visitadas para medir el uso.",
+    "Usamos una cookie para el idioma y cookies analíticas propias para contar las visitas. Utilizan un identificador aleatorio del navegador durante un máximo de un año y un identificador de sesión que caduca tras 30 minutos de inactividad. No guardamos direcciones IP ni enlaces de vídeos en los datos analíticos, que VidRidge almacena en Cloudflare.",
     "Términos de uso",
     "Términos de uso",
     "Al usar VidRidge aceptas los siguientes puntos. Existen para mantener el servicio gratis y legal para todos.",
@@ -789,7 +789,7 @@
     "Descargador TikTok",
     "Descargador Instagram",
     "Descargador Facebook",
-    "Usamos Cloudflare Web Analytics, Histats y Umami para medir visitas y actividad. Estos proveedores pueden procesar datos técnicos del navegador, el dispositivo y las páginas visitadas."
+    "VidRidge utiliza analítica propia para medir páginas vistas, visitas, fuentes de tráfico, país aproximado, navegador y tipo de dispositivo. Un identificador aleatorio en una cookie propia distingue los navegadores recurrentes; las direcciones IP no se guardan en los registros analíticos."
   ];
   LOCALES.pt = [
     'Plataformas','Como funciona','Por que VidRidge','FAQ','Idioma','Grátis • Sem login',
@@ -821,7 +821,7 @@
     "Os seus vídeos não são guardados",
     "As descargas são processadas durante a transferência e entregues diretamente ao seu dispositivo. Não guardamos os vídeos nem os links enviados.",
     "Cookies e dados técnicos",
-    "Usamos um cookie para lembrar o idioma. A Cloudflare processa dados técnicos para manter o serviço seguro. Nossos fornecedores de análise podem processar informações sobre o navegador, o dispositivo e as páginas visitadas para medir o uso.",
+    "Usamos um cookie para o idioma e cookies analíticos próprios para contar visitas. Utilizam um identificador aleatório do navegador por até um ano e um identificador de sessão que expira após 30 minutos de inatividade. Não guardamos endereços IP nem links de vídeos nos dados analíticos, armazenados pela VidRidge na Cloudflare.",
     "Termos de utilização",
     "Termos de utilização",
     "Ao usar o VidRidge aceita os pontos abaixo. Existem para manter o serviço gratuito e legal para todos.",
@@ -898,7 +898,7 @@
     "Baixador TikTok",
     "Baixador Instagram",
     "Baixador Facebook",
-    "Usamos o Cloudflare Web Analytics, o Histats e o Umami para medir visitas e atividade. Estes fornecedores podem processar dados técnicos do navegador, dispositivo e páginas visitadas."
+    "A VidRidge utiliza a sua própria análise para medir visualizações de páginas, visitas, fontes de tráfego, país aproximado, navegador e tipo de dispositivo. Um identificador aleatório num cookie próprio distingue navegadores recorrentes; os endereços IP não são guardados nos registos analíticos."
   ];
   LOCALES.tr = [
     'Platformlar','Nasıl çalışır','Neden VidRidge','SSS','Dil','Ücretsiz • Giriş yok',
@@ -930,7 +930,7 @@
     "Videolarınız saklanmaz",
     "İndirmeler aktarım sırasında işlenir ve doğrudan cihazınıza teslim edilir. Videoları veya gönderdiğiniz bağlantıları saklamayız.",
     "Çerezler ve teknik veriler",
-    "Dili hatırlamak için bir çerez kullanıyoruz. Cloudflare hizmeti güvenli tutmak için teknik verileri işler. Analiz sağlayıcılarımız kullanımı ölçmek için tarayıcı, cihaz ve ziyaret edilen sayfa bilgilerini işleyebilir.",
+    "Dil için bir çerez ve ziyaretleri saymak için birinci taraf analiz çerezleri kullanıyoruz. Bu çerezler bir yıla kadar rastgele bir tarayıcı kimliği ve 30 dakika hareketsizlikten sonra süresi dolan bir oturum kimliği kullanır. IP adresleri ve video bağlantıları analiz kayıtlarında saklanmaz; veriler VidRidge tarafından Cloudflare’da saklanır.",
     "Kullanım Koşulları",
     "Kullanım Koşulları",
     "VidRidge'i kullanarak aşağıdaki maddeleri kabul edersiniz. Bunlar hizmeti herkes için ücretsiz ve yasal tutmak içindir.",
@@ -1007,7 +1007,7 @@
     "TikTok indirici",
     "Instagram indirici",
     "Facebook indirici",
-    "Ziyaretleri ve etkinliği ölçmek için Cloudflare Web Analytics, Histats ve Umami kullanıyoruz. Bu sağlayıcılar tarayıcı, cihaz ve ziyaret edilen sayfa bilgileri gibi teknik verileri işleyebilir."
+    "VidRidge; sayfa görüntülemelerini, ziyaretleri, trafik kaynaklarını, yaklaşık ülkeyi, tarayıcıyı ve cihaz türünü ölçmek için kendi analiz sistemini kullanır. Birinci taraf çerezindeki rastgele kimlik, geri dönen tarayıcıları ayırt eder; IP adresleri analiz kayıtlarında saklanmaz."
   ];
   LOCALES.ar = [
     'المنصات','كيف يعمل','لماذا VidRidge','الأسئلة الشائعة','اللغة','مجاني • بدون تسجيل',
@@ -1039,7 +1039,7 @@
     "فيديوهاتك لا تُحفظ",
     "تتم معالجة التنزيلات أثناء النقل وتُسلَّم مباشرة إلى جهازك. لا نحتفظ بالفيديوهات ولا بالروابط التي ترسلها.",
     "ملفات تعريف الارتباط والبيانات التقنية",
-    "نستخدم ملف تعريف ارتباط واحدًا لتذكّر اللغة. تعالج Cloudflare بيانات تقنية لحماية الخدمة. قد يعالج مزودو التحليلات معلومات المتصفح والجهاز والصفحات التي تمت زيارتها لقياس الاستخدام.",
+    "نستخدم ملف تعريف ارتباط للغة وملفات تعريف ارتباط تحليلية خاصة بالموقع لعدّ الزيارات. تستخدم معرّف متصفح عشوائيًا لمدة تصل إلى عام ومعرّف جلسة تنتهي صلاحيته بعد 30 دقيقة من عدم النشاط. لا تُحفظ عناوين IP أو روابط الفيديو في سجلات التحليلات التي تخزنها VidRidge في Cloudflare.",
     "شروط الاستخدام",
     "شروط الاستخدام",
     "باستخدامك VidRidge فإنك توافق على النقاط التالية. وهي موجودة لإبقاء الخدمة مجانية وقانونية للجميع.",
@@ -1116,6 +1116,6 @@
     "تنزيل TikTok",
     "تنزيل Instagram",
     "تنزيل Facebook",
-    "نستخدم Cloudflare Web Analytics وHistats وUmami لقياس الزيارات والنشاط. قد يعالج هؤلاء مزودو التحليلات بيانات تقنية عن المتصفح والجهاز والصفحات التي تمت زيارتها."
+    "تستخدم VidRidge نظام تحليلات خاصًا بها لقياس مشاهدات الصفحات والزيارات ومصادر الحركة والبلد التقريبي والمتصفح ونوع الجهاز. يميّز معرّف عشوائي في ملف تعريف ارتباط خاص بالموقع المتصفحات العائدة؛ ولا تُحفظ عناوين IP في سجلات التحليلات."
   ];
   /* @@LANGUAGES@@ */

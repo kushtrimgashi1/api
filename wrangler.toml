@@ -7,4 +7,10 @@ directory = "."
 binding = "ASSETS"
 run_worker_first = true
 
+[[d1_databases]]
+binding = "ANALYTICS_DB"
+database_name = "vidridge-analytics"
+database_id = "5f763dd5-8cb0-4f55-86b5-2c1549fafd75"
+migrations_dir = "migrations"
+
 [previews]
