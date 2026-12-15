@@ -168,10 +168,6 @@ async function loadStats() {
       cache: 'no-store'
     });
     const result = await response.json();
-    if (response.status === 401) {
-      window.location.replace('/analytics/');
-      return;
-    }
     if (result.error === 'analytics_not_configured') {
       showNotice('Analitika vetjake nuk është gati. Krijo databazën Cloudflare D1 dhe ekzekuto migrimin SQL siç tregohet në ANALYTICS_SETUP.md.');
       setError('Konfiguro databazën e analitikës', 'Pas konfigurimit të D1 dhe publikimit të faqes, të dhënat e vizitave do të mblidhen këtu.');
@@ -185,10 +181,6 @@ async function loadStats() {
   }
 }
 
-document.getElementById('logoutButton').addEventListener('click', async () => {
-  await fetch('/analytics/api/logout', { method: 'POST' });
-  window.location.replace('/analytics/');
-});
 rangeSelect.addEventListener('change', loadStats);
 retryButton.addEventListener('click', loadStats);
 window.addEventListener('resize', () => { if (currentStats) drawChart(currentStats.daily); });
