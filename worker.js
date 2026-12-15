@@ -384,7 +384,7 @@ function analyticsPageHeaders(contentType) {
   return {
     'content-type': contentType,
     'cache-control': 'no-store',
-    'content-security-policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+    'content-security-policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://flagcdn.com; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
     'referrer-policy': 'no-referrer',
     'x-content-type-options': 'nosniff'
   };
@@ -513,6 +513,9 @@ async function handleAnalytics(request, env) {
     }
     if (pathname === '/analytics/api/realtime' && request.method === 'GET') {
       return getAnalyticsRealtime(env);
+    }
+    if (pathname === '/analytics/api/online' && request.method === 'GET') {
+      return getAnalyticsOnline(env);
     }
     return analyticsJson({ error: 'not_found' }, 404);
   }
@@ -779,6 +782,60 @@ async function getAnalyticsRealtime(env) {
     });
   } catch (error) {
     console.error('Analytics realtime query failed:', error);
+    return analyticsJson({ error: 'analytics_query_failed' }, 500);
+  }
+}
+
+// Lists the visitors active in the last five minutes with the page they are
+// on now, the page they entered on, their source, country and device. The
+// random visitor_id is used only for grouping and is never sent to the client.
+async function getAnalyticsOnline(env) {
+  if (!env || !env.ANALYTICS_DB) return analyticsJson({ error: 'analytics_not_configured' }, 503);
+  const now = Date.now();
+  try {
+    const result = await env.ANALYTICS_DB.prepare(
+      `SELECT visitor_id, path, referrer_host, country, device, browser, operating_system, created_at
+       FROM analytics_events
+       WHERE created_at BETWEEN ? AND ?
+       ORDER BY created_at ASC
+       LIMIT 2000`
+    ).bind(now - 5 * 60000, now).all();
+    const byVisitor = new Map();
+    for (const row of result.results || []) {
+      let entry = byVisitor.get(row.visitor_id);
+      if (!entry) {
+        entry = {
+          path: row.path,
+          entryPath: row.path,
+          referrer: row.referrer_host || '',
+          country: row.country || 'Unknown',
+          device: row.device || 'Other',
+          browser: row.browser || 'Other',
+          operatingSystem: row.operating_system || 'Other',
+          firstSeen: row.created_at,
+          lastSeen: row.created_at,
+          pageviews: 0
+        };
+        byVisitor.set(row.visitor_id, entry);
+      }
+      entry.pageviews += 1;
+      entry.path = row.path;
+      entry.lastSeen = row.created_at;
+      entry.country = row.country || entry.country;
+      entry.device = row.device || entry.device;
+      entry.browser = row.browser || entry.browser;
+      entry.operatingSystem = row.operating_system || entry.operatingSystem;
+      if (!entry.referrer && row.referrer_host) entry.referrer = row.referrer_host;
+    }
+    const all = [...byVisitor.values()].sort((a, b) => b.lastSeen - a.lastSeen);
+    return analyticsJson({
+      onlineVisitors: all.length,
+      windowMinutes: 5,
+      now,
+      visitors: all.slice(0, 100)
+    });
+  } catch (error) {
+    console.error('Analytics online query failed:', error);
     return analyticsJson({ error: 'analytics_query_failed' }, 500);
   }
 }

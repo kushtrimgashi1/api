@@ -7,7 +7,15 @@ const stateText = document.getElementById('stateText');
 const retryButton = document.getElementById('retryButton');
 const onlineCard = document.getElementById('onlineCard');
 const liveOnline = document.getElementById('liveOnline');
+const liveModal = document.getElementById('liveModal');
+const liveList = document.getElementById('liveList');
+const liveClose = document.getElementById('liveClose');
+const liveModalCount = document.getElementById('liveModalCount');
 let currentStats = null;
+let regionNames = null;
+try {
+  regionNames = new Intl.DisplayNames(['sq'], { type: 'region' });
+} catch {}
 
 function showOnlineCount(count) {
   const formatted = numberFormat.format(count);
@@ -16,6 +24,178 @@ function showOnlineCount(count) {
   const active = count > 0;
   onlineCard.classList.toggle('is-online', active);
   liveOnline.classList.toggle('is-active', active);
+}
+
+const COUNTRY_NAMES = {
+  XK: 'Kosovë', AL: 'Shqipëri', MK: 'Maqedoni e Veriut', ME: 'Mal i Zi', RS: 'Serbi',
+  BA: 'Bosnjë dhe Hercegovinë', HR: 'Kroaci', SI: 'Slloveni', IT: 'Itali', DE: 'Gjermani',
+  FR: 'Francë', ES: 'Spanjë', PT: 'Portugali', GB: 'Mbretëria e Bashkuar', IE: 'Irlandë',
+  NL: 'Holandë', BE: 'Belgjikë', LU: 'Luksemburg', CH: 'Zvicër', AT: 'Austri',
+  SE: 'Suedi', NO: 'Norvegji', DK: 'Danimarkë', FI: 'Finlandë', IS: 'Islandë',
+  PL: 'Poloni', CZ: 'Çeki', SK: 'Sllovaki', HU: 'Hungari', RO: 'Rumani',
+  BG: 'Bullgari', GR: 'Greqi', TR: 'Turqi', US: 'SHBA', CA: 'Kanada',
+  MX: 'Meksikë', BR: 'Brazil', AR: 'Argjentinë', CL: 'Kili', CO: 'Kolumbi',
+  PE: 'Peru', VE: 'Venezuelë', EC: 'Ekuador', UY: 'Uruguaj', PY: 'Paraguaj',
+  BO: 'Bolivi', CR: 'Kosta Rika', PA: 'Panama', CU: 'Kubë', DO: 'Republika Dominikane',
+  PR: 'Porto Riko', JM: 'Xhamajka', TT: 'Trinidad dhe Tobago', AU: 'Australi', NZ: 'Zelandë e Re',
+  IN: 'Indi', PK: 'Pakistan', BD: 'Bangladesh', LK: 'Sri Lankë', NP: 'Nepal',
+  ID: 'Indonezi', MY: 'Malajzi', SG: 'Singapor', PH: 'Filipine', TH: 'Tajlandë',
+  VN: 'Vietnam', CN: 'Kinë', HK: 'Hong Kong', TW: 'Tajvan', JP: 'Japoni',
+  KR: 'Koreja e Jugut', KP: 'Koreja e Veriut', MN: 'Mongoli', KZ: 'Kazakistan', UZ: 'Uzbekistan',
+  AZ: 'Azerbajxhan', GE: 'Gjeorgji', AM: 'Armeni', RU: 'Rusia', UA: 'Ukrainë',
+  BY: 'Bjellorusi', MD: 'Moldavi', EE: 'Estoni', LV: 'Letoni', LT: 'Lituani',
+  SA: 'Arabi Saudite', AE: 'Emiratet e Bashkuara Arabe', QA: 'Katar', KW: 'Kuvajt', BH: 'Bahrain',
+  OM: 'Oman', YE: 'Jemen', IQ: 'Irak', IR: 'Iran', IL: 'Izrael',
+  PS: 'Palestinë', JO: 'Jordani', LB: 'Liban', SY: 'Siri', EG: 'Egjipt',
+  MA: 'Marok', DZ: 'Algjeri', TN: 'Tunizi', LY: 'Libi', ZA: 'Afrikë e Jugut',
+  NG: 'Nigeri', KE: 'Keni', ET: 'Etiopi', GH: 'Gana', TZ: 'Tanzani',
+  UG: 'Uganda', SN: 'Senegal', CI: 'Bregu i Fildishtë', CM: 'Kamerun', ZW: 'Zimbabve',
+  ZM: 'Zambi', CD: 'Republika Demokratike e Kongos', CY: 'Qipro', MT: 'Maltë'
+};
+
+function countryName(code) {
+  if (!/^[A-Z]{2}$/.test(code)) return 'E panjohur';
+  if (COUNTRY_NAMES[code]) return COUNTRY_NAMES[code];
+  try {
+    return (regionNames && regionNames.of(code)) || code;
+  } catch {
+    return code;
+  }
+}
+
+function formatAgo(elapsedMs) {
+  const seconds = Math.max(0, Math.round(elapsedMs / 1000));
+  if (seconds < 15) return 'tani';
+  if (seconds < 60) return `para ${seconds} sek.`;
+  const minutes = Math.floor(seconds / 60);
+  return minutes < 60 ? `para ${minutes} min.` : `para ${Math.floor(minutes / 60)} orësh`;
+}
+
+function liveDetail(text) {
+  const line = document.createElement('div');
+  line.className = 'live-detail';
+  line.textContent = text;
+  return line;
+}
+
+function renderOnlineVisitors(data) {
+  const visitors = Array.isArray(data.visitors) ? data.visitors : [];
+  const count = Number.isInteger(data.onlineVisitors) ? data.onlineVisitors : visitors.length;
+  liveModalCount.textContent = numberFormat.format(count);
+  showOnlineCount(count);
+  liveList.replaceChildren();
+  if (!visitors.length) {
+    const empty = document.createElement('div');
+    empty.className = 'live-empty';
+    const icon = document.createElement('span');
+    icon.className = 'chart-mark';
+    icon.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>';
+    const title = document.createElement('strong');
+    title.textContent = 'Asnjë vizitor online tani';
+    const hint = document.createElement('span');
+    hint.textContent = 'Hap vidridge.com në një tab tjetër ose në telefon dhe brenda pak sekondash do ta shohësh veten këtu.';
+    empty.append(icon, title, hint);
+    liveList.append(empty);
+    return;
+  }
+  const now = Number.isFinite(data.now) ? data.now : Date.now();
+  for (const visitor of visitors) {
+    const item = document.createElement('article');
+    item.className = 'live-item';
+
+    const code = String(visitor.country || '').toUpperCase();
+    let flag;
+    if (/^[A-Z]{2}$/.test(code)) {
+      flag = document.createElement('img');
+      flag.className = 'flag';
+      flag.src = `https://flagcdn.com/24x18/${code.toLowerCase()}.png`;
+      flag.width = 24;
+      flag.height = 18;
+      flag.loading = 'lazy';
+      flag.alt = '';
+      flag.title = code;
+    } else {
+      flag = document.createElement('span');
+      flag.className = 'flag flag-unknown';
+      flag.textContent = '?';
+      flag.setAttribute('aria-hidden', 'true');
+    }
+
+    const info = document.createElement('div');
+    info.className = 'live-info';
+
+    const top = document.createElement('div');
+    top.className = 'live-item-top';
+    const country = document.createElement('span');
+    country.className = 'live-country';
+    country.textContent = /^[A-Z]{2}$/.test(code) ? `${countryName(code)} · ${code}` : countryName(code);
+    const ago = document.createElement('span');
+    ago.className = 'live-ago';
+    ago.textContent = formatAgo(now - Number(visitor.lastSeen || now));
+    top.append(country, ago);
+
+    const path = typeof visitor.path === 'string' && visitor.path ? visitor.path : '/';
+    let page;
+    if (path.startsWith('/') && !path.startsWith('//')) {
+      page = document.createElement('a');
+      page.className = 'live-page';
+      page.href = path;
+      page.target = '_blank';
+      page.rel = 'noopener';
+    } else {
+      page = document.createElement('span');
+      page.className = 'live-page';
+    }
+    page.textContent = path;
+
+    const entry = typeof visitor.entryPath === 'string' && visitor.entryPath ? visitor.entryPath : path;
+    const source = visitor.referrer ? visitor.referrer : 'Direct';
+    const hits = Number(visitor.pageviews) || 1;
+    const meta = [visitor.device, visitor.browser, visitor.operatingSystem].filter(Boolean).join(' · ');
+    const hitsLabel = hits === 1 ? '1 shikim' : `${numberFormat.format(hits)} shikime`;
+    info.append(top, page, liveDetail(`Hyrja: ${entry} · Nga: ${source}`), liveDetail(`${meta} · ${hitsLabel}`));
+    item.append(flag, info);
+    liveList.append(item);
+  }
+}
+
+async function loadOnlineVisitors() {
+  try {
+    const response = await fetch('/analytics/api/online', {
+      headers: { accept: 'application/json' },
+      cache: 'no-store'
+    });
+    const result = await response.json();
+    if (!response.ok || !Array.isArray(result.visitors)) {
+      throw new Error('Lista e vizitorëve online nuk u ngarkua.');
+    }
+    renderOnlineVisitors(result);
+  } catch (error) {
+    liveList.replaceChildren();
+    const empty = document.createElement('div');
+    empty.className = 'live-empty';
+    const title = document.createElement('strong');
+    title.textContent = 'Lista nuk u ngarkua';
+    const hint = document.createElement('span');
+    hint.textContent = error.message || 'Provo përsëri pas pak.';
+    empty.append(title, hint);
+    liveList.append(empty);
+  }
+}
+
+function openLive() {
+  if (!liveModal.hidden) return;
+  liveModal.hidden = false;
+  liveOnline.setAttribute('aria-expanded', 'true');
+  loadOnlineVisitors();
+  liveClose.focus();
+}
+
+function closeLive() {
+  if (liveModal.hidden) return;
+  liveModal.hidden = true;
+  liveOnline.setAttribute('aria-expanded', 'false');
+  liveOnline.focus();
 }
 
 dateSelect.max = new Date().toISOString().slice(0, 10);
@@ -225,10 +405,31 @@ rangeSelect.addEventListener('change', () => {
 });
 dateSelect.addEventListener('change', loadStats);
 window.setInterval(() => {
-  if (!document.hidden) refreshRealtime();
+  if (!document.hidden) {
+    refreshRealtime();
+    if (!liveModal.hidden) loadOnlineVisitors();
+  }
 }, 10000);
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) refreshRealtime();
+  if (!document.hidden) {
+    refreshRealtime();
+    if (!liveModal.hidden) loadOnlineVisitors();
+  }
+});
+liveOnline.addEventListener('click', openLive);
+onlineCard.addEventListener('click', openLive);
+onlineCard.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    openLive();
+  }
+});
+liveClose.addEventListener('click', closeLive);
+liveModal.addEventListener('click', (event) => {
+  if (event.target.closest('[data-close-live]')) closeLive();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !liveModal.hidden) closeLive();
 });
 retryButton.addEventListener('click', loadStats);
 window.addEventListener('resize', () => { if (currentStats) drawChart(currentStats.daily); });

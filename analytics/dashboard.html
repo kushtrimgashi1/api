@@ -29,7 +29,7 @@
     <main class="main">
       <header class="topbar">
         <div class="crumb"><span>VidRidge</span><i>/</i><strong>Analytics</strong></div>
-        <div class="account"><span class="live-online" id="liveOnline" aria-live="polite" title="Vizitorë online në 5 minutat e fundit"><i></i><strong id="activeVisitorsTop">—</strong> online</span><span class="account-avatar">V</span></div>
+        <div class="account"><button type="button" class="live-online" id="liveOnline" aria-haspopup="dialog" aria-controls="liveModal" aria-expanded="false" title="Kliko për të parë vizitorët online"><i></i><strong id="activeVisitorsTop">—</strong> online</button><span class="account-avatar">V</span></div>
       </header>
 
       <div class="content">
@@ -78,7 +78,7 @@
             <strong class="metric-value" id="bounceRate">—</strong>
             <span class="metric-caption">Përqindja e daljeve</span>
           </article>
-          <article class="metric-card" id="onlineCard">
+          <article class="metric-card" id="onlineCard" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="liveModal" title="Kliko për të parë vizitorët online">
             <div class="metric-top"><span class="metric-label">Online tani</span><span class="metric-icon green"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span></div>
             <strong class="metric-value" id="activeVisitors">—</strong>
             <span class="metric-caption" id="activeStatus" aria-live="polite">Online në 5 minutat e fundit · rifreskohet çdo 10 sek.</span>
@@ -137,5 +137,21 @@
         <footer>Statistikat e këtij paneli janë private dhe mbrohen me fjalëkalim.</footer>
       </div>
     </main>
+
+    <div class="live-modal" id="liveModal" hidden>
+      <div class="live-backdrop" data-close-live></div>
+      <section class="live-dialog" role="dialog" aria-modal="true" aria-labelledby="liveTitle">
+        <header class="live-head">
+          <div>
+            <p class="eyebrow">VIZITORËT ONLINE</p>
+            <h2 id="liveTitle">Online tani <span class="live-count" id="liveModalCount">0</span></h2>
+            <p class="live-sub">Vizitorët aktivë në 5 minutat e fundit · rifreskohet çdo 10 sek.</p>
+          </div>
+          <button type="button" class="live-close" id="liveClose" aria-label="Mbyll">×</button>
+        </header>
+        <div class="live-body" id="liveList" aria-live="polite"></div>
+        <footer class="live-foot">Faqja "Tani" përditësohet sa herë vizitori hap një faqe tjetër. Panelit nuk i numërohet vizita e vet.</footer>
+      </section>
+    </div>
   </body>
 </html>

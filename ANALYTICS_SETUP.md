@@ -58,5 +58,10 @@ accepts same-origin, bounded page-path events and has a best-effort per-isolate
 rate limit.
 
 The dashboard's live visitor count includes visitors with a page view in the
-last five minutes and refreshes every 30 seconds. Daily reports and the
-single-date selector use UTC dates.
+last five minutes and refreshes every 10 seconds. Clicking the green online
+pill (or the "Online tani" card) opens the list of active visitors: the page
+they are on now, the page they entered on, referral host, approximate country
+with flag, device, browser, operating system and page views in the window. The
+list API is protected by the same Basic auth and never returns visitor IDs.
+Country flags are loaded from `flagcdn.com` (dashboard only, not for site
+visitors). Daily reports and the single-date selector use UTC dates.
