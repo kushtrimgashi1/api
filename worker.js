@@ -359,6 +359,10 @@ const VISIT_COOKIE = '__Host-vridge_visit';
 const ANALYTICS_COLLECT_WINDOW_MS = 60 * 1000;
 const ANALYTICS_COLLECT_MAX_EVENTS = 120;
 const analyticsCollectAttempts = new Map();
+// Failed dashboard logins per IP, to slow down password guessing.
+const ANALYTICS_AUTH_WINDOW_MS = 60 * 1000;
+const ANALYTICS_AUTH_MAX_FAILURES = 20;
+const analyticsAuthFailures = new Map();
 
 function analyticsJson(data, status = 200, extraHeaders = {}) {
   const headers = new Headers({
@@ -398,6 +402,95 @@ function analyticsRequestIp(request) {
   return request.headers.get('CF-Connecting-IP') || 'unknown';
 }
 
+function analyticsAuthIsLimited(request) {
+  const now = Date.now();
+  if (analyticsAuthFailures.size > 5000) {
+    for (const [ip, attempt] of analyticsAuthFailures) {
+      if (attempt.resetAt <= now) analyticsAuthFailures.delete(ip);
+    }
+    while (analyticsAuthFailures.size > 5000) {
+      analyticsAuthFailures.delete(analyticsAuthFailures.keys().next().value);
+    }
+  }
+  const current = analyticsAuthFailures.get(analyticsRequestIp(request));
+  return Boolean(current && current.resetAt > now && current.count >= ANALYTICS_AUTH_MAX_FAILURES);
+}
+
+function noteAnalyticsAuthFailure(request) {
+  const now = Date.now();
+  const ip = analyticsRequestIp(request);
+  const current = analyticsAuthFailures.get(ip);
+  if (!current || current.resetAt <= now) {
+    analyticsAuthFailures.set(ip, { count: 1, resetAt: now + ANALYTICS_AUTH_WINDOW_MS });
+  } else {
+    current.count += 1;
+  }
+}
+
+// Same-length digest comparison so the check time does not depend on the password.
+async function analyticsEqual(a, b) {
+  const encoder = new TextEncoder();
+  const [left, right] = await Promise.all([
+    crypto.subtle.digest('SHA-256', encoder.encode(a)),
+    crypto.subtle.digest('SHA-256', encoder.encode(b))
+  ]);
+  const x = new Uint8Array(left);
+  const y = new Uint8Array(right);
+  let diff = 0;
+  for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i];
+  return diff === 0;
+}
+
+// The dashboard, its assets and the stats APIs require HTTP Basic auth with
+// ANALYTICS_USER (default "admin") and ANALYTICS_PASSWORD, both set as
+// Cloudflare Worker variables/secrets. The collector and tracker stay public.
+async function analyticsAuth(request, env, isApi) {
+  const password = env && typeof env.ANALYTICS_PASSWORD === 'string' ? env.ANALYTICS_PASSWORD : '';
+  if (!password) {
+    if (isApi) return analyticsJson({ error: 'analytics_locked' }, 503);
+    return new Response('Analytics is locked. Set the ANALYTICS_PASSWORD secret in Cloudflare to unlock this panel.', {
+      status: 503,
+      headers: analyticsPageHeaders('text/plain; charset=utf-8')
+    });
+  }
+  if (analyticsAuthIsLimited(request)) {
+    const headers = { 'retry-after': '60' };
+    if (isApi) return analyticsJson({ error: 'too_many_attempts' }, 429, headers);
+    return new Response('Too many attempts. Try again in a minute.', {
+      status: 429,
+      headers: { ...analyticsPageHeaders('text/plain; charset=utf-8'), ...headers }
+    });
+  }
+  const expectedUser = (env && typeof env.ANALYTICS_USER === 'string' && env.ANALYTICS_USER) ? env.ANALYTICS_USER : 'admin';
+  const header = request.headers.get('Authorization') || '';
+  let user = '';
+  let pass = '';
+  if (header.startsWith('Basic ')) {
+    try {
+      const decoded = atob(header.slice(6).trim());
+      const split = decoded.indexOf(':');
+      if (split >= 0) {
+        user = decoded.slice(0, split);
+        pass = decoded.slice(split + 1);
+      }
+    } catch {}
+  }
+  const valid = pass
+    ? await Promise.all([analyticsEqual(user, expectedUser), analyticsEqual(pass, password)])
+    : [false, false];
+  if (valid[0] && valid[1]) {
+    analyticsAuthFailures.delete(analyticsRequestIp(request));
+    return null;
+  }
+  if (pass || user) noteAnalyticsAuthFailure(request);
+  const challenge = { 'www-authenticate': 'Basic realm="VidRidge Analytics", charset="UTF-8"' };
+  if (isApi) return analyticsJson({ error: 'unauthorized' }, 401, challenge);
+  return new Response('Authentication required.', {
+    status: 401,
+    headers: { ...analyticsPageHeaders('text/plain; charset=utf-8'), ...challenge }
+  });
+}
+
 async function handleAnalytics(request, env) {
   const url = new URL(request.url);
   const pathname = url.pathname;
@@ -410,6 +503,9 @@ async function handleAnalytics(request, env) {
   if (pathname === '/analytics/tracker.js' && request.method === 'GET') {
     return analyticsAsset(env, request, '/analytics/tracker.js', 'text/javascript; charset=utf-8');
   }
+
+  const denied = await analyticsAuth(request, env, isApi);
+  if (denied) return denied;
 
   if (isApi) {
     if (pathname === '/analytics/api/stats' && request.method === 'GET') {
