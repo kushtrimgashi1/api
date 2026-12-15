@@ -354,76 +354,11 @@ function redirect(location, status = 302) {
   });
 }
 
-const ANALYTICS_COOKIE = '__Host-vidridge_analytics';
 const VISITOR_COOKIE = '__Host-vridge_vid';
 const VISIT_COOKIE = '__Host-vridge_visit';
-const ANALYTICS_SESSION_SECONDS = 8 * 60 * 60;
-const ANALYTICS_LOGIN_WINDOW_MS = 15 * 60 * 1000;
-const ANALYTICS_LOGIN_MAX_ATTEMPTS = 8;
-const analyticsLoginAttempts = new Map();
 const ANALYTICS_COLLECT_WINDOW_MS = 60 * 1000;
 const ANALYTICS_COLLECT_MAX_EVENTS = 120;
 const analyticsCollectAttempts = new Map();
-
-function base64UrlEncode(bytes) {
-  let binary = '';
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
-}
-
-function base64UrlDecode(value) {
-  const normalized = value.replace(/-/g, '+').replace(/_/g, '/');
-  const binary = atob(normalized + '='.repeat((4 - normalized.length % 4) % 4));
-  return Uint8Array.from(binary, ch => ch.charCodeAt(0));
-}
-
-async function analyticsSigningKey(env) {
-  if (!env || !env.ANALYTICS_SESSION_SECRET) return null;
-  const secret = new TextEncoder().encode(env.ANALYTICS_SESSION_SECRET);
-  if (secret.byteLength < 32) return null;
-  return crypto.subtle.importKey(
-    'raw',
-    secret,
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['sign', 'verify']
-  );
-}
-
-async function createAnalyticsSession(env) {
-  const key = await analyticsSigningKey(env);
-  if (!key) return null;
-  const payload = base64UrlEncode(new TextEncoder().encode(JSON.stringify({
-    exp: Math.floor(Date.now() / 1000) + ANALYTICS_SESSION_SECONDS
-  })));
-  const signature = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(payload)));
-  return `${payload}.${base64UrlEncode(signature)}`;
-}
-
-async function hasAnalyticsSession(request, env) {
-  const key = await analyticsSigningKey(env);
-  if (!key) return false;
-  const cookie = (request.headers.get('Cookie') || '').split(';')
-    .map(part => part.trim())
-    .find(part => part.startsWith(ANALYTICS_COOKIE + '='));
-  if (!cookie) return false;
-  const token = cookie.slice(ANALYTICS_COOKIE.length + 1);
-  const [payload, signature, extra] = token.split('.');
-  if (!payload || !signature || extra) return false;
-  try {
-    const valid = await crypto.subtle.verify(
-      'HMAC',
-      key,
-      base64UrlDecode(signature),
-      new TextEncoder().encode(payload)
-    );
-    if (!valid) return false;
-    const session = JSON.parse(new TextDecoder().decode(base64UrlDecode(payload)));
-    return Number.isInteger(session.exp) && session.exp > Math.floor(Date.now() / 1000);
-  } catch {
-    return false;
-  }
-}
 
 function analyticsJson(data, status = 200, extraHeaders = {}) {
   const headers = new Headers({
@@ -444,7 +379,7 @@ function analyticsJson(data, status = 200, extraHeaders = {}) {
 function analyticsPageHeaders(contentType) {
   return {
     'content-type': contentType,
-    'cache-control': 'no-store, private',
+    'cache-control': 'no-store',
     'content-security-policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
     'referrer-policy': 'no-referrer',
     'x-content-type-options': 'nosniff'
@@ -463,35 +398,6 @@ function analyticsRequestIp(request) {
   return request.headers.get('CF-Connecting-IP') || 'unknown';
 }
 
-function analyticsLoginIsLimited(request) {
-  const now = Date.now();
-  if (analyticsLoginAttempts.size > 10000) {
-    for (const [ip, attempt] of analyticsLoginAttempts) {
-      if (attempt.resetAt <= now) analyticsLoginAttempts.delete(ip);
-    }
-    while (analyticsLoginAttempts.size > 10000) {
-      analyticsLoginAttempts.delete(analyticsLoginAttempts.keys().next().value);
-    }
-  }
-  const ip = analyticsRequestIp(request);
-  const current = analyticsLoginAttempts.get(ip);
-  if (!current || current.resetAt <= now) {
-    analyticsLoginAttempts.set(ip, { count: 0, resetAt: now + ANALYTICS_LOGIN_WINDOW_MS });
-    return false;
-  }
-  return current.count >= ANALYTICS_LOGIN_MAX_ATTEMPTS;
-}
-
-function recordAnalyticsLoginFailure(request) {
-  const ip = analyticsRequestIp(request);
-  const current = analyticsLoginAttempts.get(ip);
-  if (current) current.count += 1;
-}
-
-function clearAnalyticsLoginFailures(request) {
-  analyticsLoginAttempts.delete(analyticsRequestIp(request));
-}
-
 async function handleAnalytics(request, env) {
   const url = new URL(request.url);
   const pathname = url.pathname;
@@ -505,91 +411,11 @@ async function handleAnalytics(request, env) {
     return analyticsAsset(env, request, '/analytics/tracker.js', 'text/javascript; charset=utf-8');
   }
 
-  if (pathname === '/analytics/api/login' && request.method === 'POST') {
-    if (!env || !env.ANALYTICS_ADMIN_USER || !env.ANALYTICS_ADMIN_PASSWORD ||
-        new TextEncoder().encode(env.ANALYTICS_ADMIN_PASSWORD).byteLength < 16 || !await analyticsSigningKey(env)) {
-      return analyticsJson({ error: 'auth_not_configured' }, 503);
-    }
-    if (url.origin !== request.headers.get('Origin')) {
-      return analyticsJson({ error: 'invalid_origin' }, 403);
-    }
-    if (analyticsLoginIsLimited(request)) {
-      return analyticsJson({ error: 'too_many_attempts' }, 429, { 'retry-after': '900' });
-    }
-    let credentials;
-    try {
-      const reader = request.body && request.body.getReader();
-      if (!reader) return analyticsJson({ error: 'invalid_request' }, 400);
-      const chunks = [];
-      let total = 0;
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        total += value.byteLength;
-        if (total > 2048) {
-          await reader.cancel();
-          return analyticsJson({ error: 'invalid_request' }, 413);
-        }
-        chunks.push(value);
-      }
-      const body = new Uint8Array(total);
-      let offset = 0;
-      for (const chunk of chunks) {
-        body.set(chunk, offset);
-        offset += chunk.byteLength;
-      }
-      credentials = JSON.parse(new TextDecoder().decode(body));
-    } catch {
-      return analyticsJson({ error: 'invalid_request' }, 400);
-    }
-    const suppliedUser = credentials && typeof credentials.username === 'string' ? credentials.username : '';
-    const suppliedPassword = credentials && typeof credentials.password === 'string' ? credentials.password : '';
-    const expectedUser = String(env.ANALYTICS_ADMIN_USER);
-    const expectedPassword = String(env.ANALYTICS_ADMIN_PASSWORD);
-    const userMatches = constantTimeStringEqual(suppliedUser, expectedUser);
-    const passwordMatches = constantTimeStringEqual(suppliedPassword, expectedPassword);
-    if (!userMatches || !passwordMatches) {
-      recordAnalyticsLoginFailure(request);
-      return analyticsJson({ error: 'invalid_credentials' }, 401);
-    }
-    clearAnalyticsLoginFailures(request);
-    const session = await createAnalyticsSession(env);
-    return analyticsJson({ ok: true }, 200, {
-      'set-cookie': `${ANALYTICS_COOKIE}=${session}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${ANALYTICS_SESSION_SECONDS}`
-    });
-  }
-
-  if (pathname === '/analytics/api/logout' && request.method === 'POST') {
-    if (url.origin !== request.headers.get('Origin')) {
-      return analyticsJson({ error: 'invalid_origin' }, 403);
-    }
-    return analyticsJson({ ok: true }, 200, {
-      'set-cookie': `${ANALYTICS_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`
-    });
-  }
-
-  const authenticated = await hasAnalyticsSession(request, env);
   if (isApi) {
-    if (!authenticated) return analyticsJson({ error: 'unauthorized' }, 401);
     if (pathname === '/analytics/api/stats' && request.method === 'GET') {
       return getAnalyticsStats(url, env);
     }
     return analyticsJson({ error: 'not_found' }, 404);
-  }
-
-  if (!authenticated) {
-    const loginAssets = {
-      '/analytics/login.css': ['login.css', 'text/css; charset=utf-8'],
-      '/analytics/login.js': ['login.js', 'text/javascript; charset=utf-8']
-    };
-    if (pathname in loginAssets) {
-      const [asset, type] = loginAssets[pathname];
-      return analyticsAsset(env, request, '/analytics/' + asset, type);
-    }
-    if (request.method !== 'GET' && request.method !== 'HEAD') {
-      return analyticsJson({ error: 'unauthorized' }, 401);
-    }
-    return analyticsAsset(env, request, '/analytics/login.html', 'text/html; charset=utf-8');
   }
 
   if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -604,15 +430,6 @@ async function handleAnalytics(request, env) {
     return analyticsAsset(env, request, '/analytics/' + asset, type);
   }
   return analyticsAsset(env, request, '/analytics/dashboard.html', 'text/html; charset=utf-8');
-}
-
-function constantTimeStringEqual(a, b) {
-  const left = new TextEncoder().encode(a);
-  const right = new TextEncoder().encode(b);
-  let diff = left.length ^ right.length;
-  const length = Math.max(left.length, right.length);
-  for (let i = 0; i < length; i++) diff |= (left[i] || 0) ^ (right[i] || 0);
-  return diff === 0;
 }
 
 function analyticsEventIsLimited(request) {

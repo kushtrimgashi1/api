@@ -14,12 +14,11 @@ button, select { font: inherit; }
 .brand { height: 76px; display: flex; align-items: center; gap: 10px; padding: 0 10px; color: var(--ink); text-decoration: none; font-size: 16px; font-weight: 800; letter-spacing: -.5px; }
 .brand-icon { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 9px; background: var(--accent); color: #fff; font-size: 17px; }
 .side-label { margin: 25px 10px 11px; color: #a4a4ab; font-size: 9px; font-weight: 800; letter-spacing: 1.2px; }
-.side-link, .logout-button { height: 43px; display: flex; align-items: center; gap: 11px; padding: 0 11px; border: 0; border-radius: 8px; background: transparent; color: #71717a; font-size: 11px; font-weight: 700; text-decoration: none; cursor: pointer; }
-.side-link svg, .logout-button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.side-link:hover, .logout-button:hover { background: #f8f8f7; color: var(--ink); }
+.side-link { height: 43px; display: flex; align-items: center; gap: 11px; padding: 0 11px; border: 0; border-radius: 8px; background: transparent; color: #71717a; font-size: 11px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.side-link svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.side-link:hover { background: #f8f8f7; color: var(--ink); }
 .side-link.active { background: #fff0ef; color: var(--accent); }
 .sidebar-bottom { display: flex; flex-direction: column; gap: 3px; margin-top: auto; padding: 13px 0 18px; border-top: 1px solid var(--border); }
-.logout-button { width: 100%; text-align: left; }
 
 .main { min-height: 100vh; margin-left: 232px; }
 .topbar { height: 76px; display: flex; align-items: center; justify-content: space-between; padding: 0 38px; border-bottom: 1px solid var(--border); background: #fff; }
@@ -96,7 +95,7 @@ footer { margin-top: 18px; color: #a4a4ab; text-align: center; font-size: 9px; }
 @media (max-width: 700px) {
   .sidebar { width: 62px; align-items: center; padding: 0 7px; }
   .brand { padding: 0; }
-  .brand > span:last-child, .side-label, .side-link:not(.active), .logout-button { display: none; }
+  .brand > span:last-child, .side-label, .side-link:not(.active) { display: none; }
   .side-link.active { width: 44px; justify-content: center; padding: 0; font-size: 0; }
   .sidebar-bottom { width: 100%; align-items: center; }
   .main { margin-left: 62px; }
