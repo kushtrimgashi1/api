@@ -5,7 +5,18 @@ const dateSelect = document.getElementById('dateSelect');
 const stateTitle = document.getElementById('stateTitle');
 const stateText = document.getElementById('stateText');
 const retryButton = document.getElementById('retryButton');
+const onlineCard = document.getElementById('onlineCard');
+const liveOnline = document.getElementById('liveOnline');
 let currentStats = null;
+
+function showOnlineCount(count) {
+  const formatted = numberFormat.format(count);
+  document.getElementById('activeVisitors').textContent = formatted;
+  document.getElementById('activeVisitorsTop').textContent = formatted;
+  const active = count > 0;
+  onlineCard.classList.toggle('is-online', active);
+  liveOnline.classList.toggle('is-active', active);
+}
 
 dateSelect.max = new Date().toISOString().slice(0, 10);
 dateSelect.value = dateSelect.max;
@@ -150,7 +161,7 @@ function renderStats(result) {
   document.getElementById('visitors').textContent = numberFormat.format(result.visitors);
   document.getElementById('visits').textContent = numberFormat.format(result.visits);
   document.getElementById('bounceRate').textContent = `${(result.bounceRate * 100).toFixed(1)}%`;
-  document.getElementById('activeVisitors').textContent = numberFormat.format(result.activeVisitors);
+  showOnlineCount(result.activeVisitors);
   document.getElementById('rangeLabel').textContent = rangeSelect.value === 'date'
     ? `Statistikat për ${new Intl.DateTimeFormat('sq-AL', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${dateSelect.value}T12:00:00Z`))}`
     : rangeSelect.value === '30d' ? '30 ditët e fundit' : '7 ditët e fundit';
@@ -201,10 +212,10 @@ async function refreshRealtime() {
     if (!response.ok || !Number.isInteger(result.activeVisitors)) {
       throw new Error('Numri i vizitorëve aktivë nuk u rifreskua.');
     }
-    document.getElementById('activeVisitors').textContent = numberFormat.format(result.activeVisitors);
-    document.getElementById('activeStatus').textContent = 'Aktivë në 5 minutat e fundit · rifreskohet çdo 30 sek.';
+    showOnlineCount(result.activeVisitors);
+    document.getElementById('activeStatus').textContent = 'Online në 5 minutat e fundit · rifreskohet çdo 10 sek.';
   } catch (error) {
-    document.getElementById('activeStatus').textContent = error.message || 'Numri i vizitorëve aktivë nuk u rifreskua.';
+    document.getElementById('activeStatus').textContent = error.message || 'Numri i vizitorëve online nuk u rifreskua.';
   }
 }
 
@@ -215,7 +226,11 @@ rangeSelect.addEventListener('change', () => {
 dateSelect.addEventListener('change', loadStats);
 window.setInterval(() => {
   if (!document.hidden) refreshRealtime();
-}, 30000);
+}, 10000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) refreshRealtime();
+});
 retryButton.addEventListener('click', loadStats);
 window.addEventListener('resize', () => { if (currentStats) drawChart(currentStats.daily); });
 loadStats();
+refreshRealtime();

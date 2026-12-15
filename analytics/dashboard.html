@@ -29,7 +29,7 @@
     <main class="main">
       <header class="topbar">
         <div class="crumb"><span>VidRidge</span><i>/</i><strong>Analytics</strong></div>
-        <div class="account"><span class="online-dot"></span><span>Panel privat</span><span class="account-avatar">V</span></div>
+        <div class="account"><span class="live-online" id="liveOnline" aria-live="polite" title="Vizitorë online në 5 minutat e fundit"><i></i><strong id="activeVisitorsTop">—</strong> online</span><span class="account-avatar">V</span></div>
       </header>
 
       <div class="content">
@@ -78,10 +78,10 @@
             <strong class="metric-value" id="bounceRate">—</strong>
             <span class="metric-caption">Përqindja e daljeve</span>
           </article>
-          <article class="metric-card">
-            <div class="metric-top"><span class="metric-label">Aktivë tani</span><span class="metric-icon green"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span></div>
+          <article class="metric-card" id="onlineCard">
+            <div class="metric-top"><span class="metric-label">Online tani</span><span class="metric-icon green"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span></div>
             <strong class="metric-value" id="activeVisitors">—</strong>
-            <span class="metric-caption" id="activeStatus" aria-live="polite">Aktivë në 5 minutat e fundit · rifreskohet çdo 30 sek.</span>
+            <span class="metric-caption" id="activeStatus" aria-live="polite">Online në 5 minutat e fundit · rifreskohet çdo 10 sek.</span>
           </article>
         </section>
 
