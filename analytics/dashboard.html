@@ -39,13 +39,20 @@
             <h1>Përmbledhje</h1>
             <p class="subheading">Të dhënat e vizitave në vidridge.com</p>
           </div>
-          <label class="range-control" for="rangeSelect">
-            <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
-            <select id="rangeSelect" aria-label="Periudha e raportit">
-              <option value="7d">7 ditët e fundit</option>
-              <option value="30d">30 ditët e fundit</option>
-            </select>
-          </label>
+          <div class="range-controls">
+            <label class="range-control" for="rangeSelect">
+              <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+              <select id="rangeSelect" aria-label="Periudha e raportit">
+                <option value="7d">7 ditët e fundit</option>
+                <option value="30d">30 ditët e fundit</option>
+                <option value="date">Zgjidh datën</option>
+              </select>
+            </label>
+            <label class="range-control date-control" id="dateControl" for="dateSelect" hidden>
+              <span>Data (UTC)</span>
+              <input id="dateSelect" type="date" aria-label="Zgjidh datën UTC për statistika">
+            </label>
+          </div>
         </section>
 
         <div class="notice" id="notice" role="status" hidden></div>
@@ -74,7 +81,7 @@
           <article class="metric-card">
             <div class="metric-top"><span class="metric-label">Aktivë tani</span><span class="metric-icon green"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span></div>
             <strong class="metric-value" id="activeVisitors">—</strong>
-            <span class="metric-caption">Vizituar në 5 minutat e fundit</span>
+            <span class="metric-caption" id="activeStatus" aria-live="polite">Aktivë në 5 minutat e fundit · rifreskohet çdo 30 sek.</span>
           </article>
         </section>
 

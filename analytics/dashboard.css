@@ -9,6 +9,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--bg); font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
 button, select { font: inherit; }
+input { font: inherit; }
 
 .sidebar { position: fixed; inset: 0 auto 0 0; z-index: 3; width: 232px; display: flex; flex-direction: column; padding: 0 15px; border-right: 1px solid var(--border); background: #fff; }
 .brand { height: 76px; display: flex; align-items: center; gap: 10px; padding: 0 10px; color: var(--ink); text-decoration: none; font-size: 16px; font-weight: 800; letter-spacing: -.5px; }
@@ -34,9 +35,11 @@ button, select { font: inherit; }
 .eyebrow { margin: 0 0 7px; color: var(--accent); font-size: 9px; font-weight: 800; letter-spacing: 1.45px; }
 h1 { margin: 0; font-size: 24px; letter-spacing: -.8px; }
 .subheading { margin: 6px 0 0; color: var(--muted); font-size: 11px; }
+.range-controls { display: flex; align-items: center; gap: 8px; }
 .range-control { height: 39px; display: flex; align-items: center; gap: 8px; padding: 0 11px; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+.range-control[hidden] { display: none; }
 .range-control svg { width: 16px; fill: none; stroke: #87878f; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.range-control select { border: 0; outline: 0; background: transparent; color: #55555c; font-size: 10px; font-weight: 700; cursor: pointer; }
+.range-control select, .range-control input { max-width: 100%; border: 0; outline: 0; background: transparent; color: #55555c; font-size: 10px; font-weight: 700; cursor: pointer; }
 
 .metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
 .metric-card, .panel { border: 1px solid var(--border); border-radius: 11px; background: #fff; box-shadow: 0 2px 8px rgba(24,24,30,.025); }
@@ -102,6 +105,7 @@ footer { margin-top: 18px; color: #a4a4ab; text-align: center; font-size: 9px; }
   .topbar { height: 62px; padding: 0 17px; }
   .content { padding: 25px 16px; }
   .heading { align-items: flex-start; gap: 14px; flex-direction: column; }
+  .range-controls { flex-wrap: wrap; }
   .metrics { gap: 9px; }
   .metric-card { min-height: 125px; padding: 13px; }
   .metric-label { font-size: 9px; }
