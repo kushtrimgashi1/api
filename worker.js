@@ -415,6 +415,9 @@ async function handleAnalytics(request, env) {
     if (pathname === '/analytics/api/stats' && request.method === 'GET') {
       return getAnalyticsStats(url, env);
     }
+    if (pathname === '/analytics/api/realtime' && request.method === 'GET') {
+      return getAnalyticsRealtime(env);
+    }
     return analyticsJson({ error: 'not_found' }, 404);
   }
 
@@ -579,11 +582,25 @@ async function collectAnalyticsEvent(request, env) {
 
 async function getAnalyticsStats(url, env) {
   if (!env || !env.ANALYTICS_DB) return analyticsJson({ error: 'analytics_not_configured' }, 503);
-  const days = url.searchParams.get('range') === '30d' ? 30 : 7;
+  const selectedDate = url.searchParams.get('date');
   const endAt = Date.now();
   const today = new Date(endAt);
   today.setUTCHours(0, 0, 0, 0);
-  const startAt = today.getTime() - (days - 1) * 86400000;
+  let days = url.searchParams.get('range') === '30d' ? 30 : 7;
+  let startAt = today.getTime() - (days - 1) * 86400000;
+  let reportEndAt = endAt;
+  if (selectedDate !== null) {
+    const parsedDate = /^\d{4}-\d{2}-\d{2}$/.test(selectedDate)
+      ? Date.parse(`${selectedDate}T00:00:00.000Z`)
+      : NaN;
+    if (!Number.isFinite(parsedDate) || new Date(parsedDate).toISOString().slice(0, 10) !== selectedDate ||
+        parsedDate > today.getTime()) {
+      return analyticsJson({ error: 'invalid_date' }, 400);
+    }
+    days = 1;
+    startAt = parsedDate;
+    reportEndAt = Math.min(parsedDate + 86400000 - 1, endAt);
+  }
   const realtimeAt = endAt - 5 * 60000;
   const db = env.ANALYTICS_DB;
   const query = (sql, ...values) => db.prepare(sql).bind(...values).all();
@@ -596,37 +613,37 @@ async function getAnalyticsStats(url, env) {
         FROM (
           SELECT visitor_id, visit_id, COUNT(*) OVER (PARTITION BY visit_id) AS visit_pages
           FROM analytics_events WHERE created_at BETWEEN ? AND ?
-        )`, startAt, endAt),
+        )`, startAt, reportEndAt),
       query(`SELECT date(created_at / 1000, 'unixepoch') AS day,
         COUNT(*) AS pageviews, COUNT(DISTINCT visitor_id) AS visitors
         FROM analytics_events WHERE created_at BETWEEN ? AND ?
-        GROUP BY day ORDER BY day`, startAt, endAt),
+        GROUP BY day ORDER BY day`, startAt, reportEndAt),
       query(`SELECT path AS name, COUNT(*) AS pageviews
         FROM analytics_events WHERE created_at BETWEEN ? AND ?
-        GROUP BY path ORDER BY pageviews DESC LIMIT 8`, startAt, endAt),
+        GROUP BY path ORDER BY pageviews DESC LIMIT 8`, startAt, reportEndAt),
       query(`SELECT COALESCE(NULLIF(referrer_host, ''), 'Direct') AS name, COUNT(*) AS pageviews
         FROM analytics_events WHERE created_at BETWEEN ? AND ?
-        GROUP BY name ORDER BY pageviews DESC LIMIT 8`, startAt, endAt),
+        GROUP BY name ORDER BY pageviews DESC LIMIT 8`, startAt, reportEndAt),
       query(`SELECT country AS name, COUNT(*) AS pageviews
         FROM analytics_events WHERE created_at BETWEEN ? AND ?
-        GROUP BY country ORDER BY pageviews DESC LIMIT 8`, startAt, endAt),
+        GROUP BY country ORDER BY pageviews DESC LIMIT 8`, startAt, reportEndAt),
       query(`SELECT device AS name, COUNT(*) AS pageviews
         FROM analytics_events WHERE created_at BETWEEN ? AND ?
-        GROUP BY device ORDER BY pageviews DESC LIMIT 5`, startAt, endAt),
+        GROUP BY device ORDER BY pageviews DESC LIMIT 5`, startAt, reportEndAt),
       query(`SELECT browser AS name, COUNT(*) AS pageviews
         FROM analytics_events WHERE created_at BETWEEN ? AND ?
-        GROUP BY browser ORDER BY pageviews DESC LIMIT 5`, startAt, endAt),
+        GROUP BY browser ORDER BY pageviews DESC LIMIT 5`, startAt, reportEndAt),
       query(`SELECT operating_system AS name, COUNT(*) AS pageviews
         FROM analytics_events WHERE created_at BETWEEN ? AND ?
-        GROUP BY operating_system ORDER BY pageviews DESC LIMIT 5`, startAt, endAt),
+        GROUP BY operating_system ORDER BY pageviews DESC LIMIT 5`, startAt, reportEndAt),
       query(`SELECT COUNT(DISTINCT visitor_id) AS active
-        FROM analytics_events WHERE created_at >= ?`, realtimeAt)
+        FROM analytics_events WHERE created_at BETWEEN ? AND ?`, realtimeAt, endAt)
     ]);
     const totals = totalsResult.results[0] || {};
     const dailyByDate = new Map((dailyResult.results || []).map(row => [row.day, row]));
     const daily = [];
     for (let offset = days - 1; offset >= 0; offset--) {
-      const date = new Date(today.getTime() - offset * 86400000).toISOString().slice(0, 10);
+      const date = new Date(startAt + (days - 1 - offset) * 86400000).toISOString().slice(0, 10);
       const row = dailyByDate.get(date);
       daily.push({ day: date, pageviews: row ? row.pageviews : 0, visitors: row ? row.visitors : 0 });
     }
@@ -650,6 +667,22 @@ async function getAnalyticsStats(url, env) {
     });
   } catch (error) {
     console.error('Analytics report query failed:', error);
+    return analyticsJson({ error: 'analytics_query_failed' }, 500);
+  }
+}
+
+async function getAnalyticsRealtime(env) {
+  if (!env || !env.ANALYTICS_DB) return analyticsJson({ error: 'analytics_not_configured' }, 503);
+  const now = Date.now();
+  try {
+    const result = await env.ANALYTICS_DB.prepare(
+      'SELECT COUNT(DISTINCT visitor_id) AS active FROM analytics_events WHERE created_at BETWEEN ? AND ?'
+    ).bind(now - 5 * 60000, now).all();
+    return analyticsJson({
+      activeVisitors: Number(result.results[0] && result.results[0].active) || 0
+    });
+  } catch (error) {
+    console.error('Analytics realtime query failed:', error);
     return analyticsJson({ error: 'analytics_query_failed' }, 500);
   }
 }

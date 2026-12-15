@@ -1,9 +1,14 @@
 const numberFormat = new Intl.NumberFormat('sq-AL');
 const rangeSelect = document.getElementById('rangeSelect');
+const dateControl = document.getElementById('dateControl');
+const dateSelect = document.getElementById('dateSelect');
 const stateTitle = document.getElementById('stateTitle');
 const stateText = document.getElementById('stateText');
 const retryButton = document.getElementById('retryButton');
 let currentStats = null;
+
+dateSelect.max = new Date().toISOString().slice(0, 10);
+dateSelect.value = dateSelect.max;
 
 function showNotice(message) {
   const notice = document.getElementById('notice');
@@ -146,7 +151,9 @@ function renderStats(result) {
   document.getElementById('visits').textContent = numberFormat.format(result.visits);
   document.getElementById('bounceRate').textContent = `${(result.bounceRate * 100).toFixed(1)}%`;
   document.getElementById('activeVisitors').textContent = numberFormat.format(result.activeVisitors);
-  document.getElementById('rangeLabel').textContent = rangeSelect.value === '30d' ? '30 ditët e fundit' : '7 ditët e fundit';
+  document.getElementById('rangeLabel').textContent = rangeSelect.value === 'date'
+    ? `Statistikat për ${new Intl.DateTimeFormat('sq-AL', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${dateSelect.value}T12:00:00Z`))}`
+    : rangeSelect.value === '30d' ? '30 ditët e fundit' : '7 ditët e fundit';
   document.getElementById('lastUpdated').textContent = `Përditësuar ${new Intl.DateTimeFormat('sq-AL', { hour: '2-digit', minute: '2-digit' }).format(new Date())}`;
   document.getElementById('dataState').hidden = true;
   renderReport('pagesList', result.pages, 'pageviews');
@@ -163,7 +170,10 @@ async function loadStats() {
   setLoading();
   hideNotice();
   try {
-    const response = await fetch(`/analytics/api/stats?range=${encodeURIComponent(rangeSelect.value)}`, {
+    const query = rangeSelect.value === 'date'
+      ? `date=${encodeURIComponent(dateSelect.value)}`
+      : `range=${encodeURIComponent(rangeSelect.value)}`;
+    const response = await fetch(`/analytics/api/stats?${query}`, {
       headers: { accept: 'application/json' },
       cache: 'no-store'
     });
@@ -181,7 +191,31 @@ async function loadStats() {
   }
 }
 
-rangeSelect.addEventListener('change', loadStats);
+async function refreshRealtime() {
+  try {
+    const response = await fetch('/analytics/api/realtime', {
+      headers: { accept: 'application/json' },
+      cache: 'no-store'
+    });
+    const result = await response.json();
+    if (!response.ok || !Number.isInteger(result.activeVisitors)) {
+      throw new Error('Numri i vizitorëve aktivë nuk u rifreskua.');
+    }
+    document.getElementById('activeVisitors').textContent = numberFormat.format(result.activeVisitors);
+    document.getElementById('activeStatus').textContent = 'Aktivë në 5 minutat e fundit · rifreskohet çdo 30 sek.';
+  } catch (error) {
+    document.getElementById('activeStatus').textContent = error.message || 'Numri i vizitorëve aktivë nuk u rifreskua.';
+  }
+}
+
+rangeSelect.addEventListener('change', () => {
+  dateControl.hidden = rangeSelect.value !== 'date';
+  loadStats();
+});
+dateSelect.addEventListener('change', loadStats);
+window.setInterval(() => {
+  if (!document.hidden) refreshRealtime();
+}, 30000);
 retryButton.addEventListener('click', loadStats);
 window.addEventListener('resize', () => { if (currentStats) drawChart(currentStats.daily); });
 loadStats();

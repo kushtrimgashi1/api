@@ -42,3 +42,7 @@ The dashboard data API is public and returns aggregate statistics. The
 collection endpoint is public by design so site visitors can send page views; it only
 accepts same-origin, bounded page-path events and has a best-effort per-isolate
 rate limit.
+
+The dashboard's live visitor count includes visitors with a page view in the
+last five minutes and refreshes every 30 seconds. Daily reports and the
+single-date selector use UTC dates.
