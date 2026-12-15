@@ -26,10 +26,6 @@ const INDEXNOW_KEY = '084e6597c5a3d36a699c36eee83504ba';
 const INDEXNOW_FALLBACK_TOKEN = '9fd89838d7207dd62002f52294ce5d179988';
 const SITEMAP_LASTMOD = '2026-11-05';
 
-// Cloudflare Web Analytics beacon. The token is public (it ships in the page
-// source), so it lives here; CF_BEACON_TOKEN in the dashboard still wins.
-const CF_BEACON_TOKEN = 'dfb6c4334d314c1e88ceb3c8e74cb732';
-
 // /{lang}/<slug> for the three platform landing pages.
 const PLATFORM_RE = new RegExp('^/(' + PLATFORM_SLUGS.join('|') + ')(/|\\.html)?$');
 
@@ -209,10 +205,8 @@ function inject(html, lang, kind, origin, slug, env) {
   const dir = RTL.includes(lang) ? 'rtl' : 'ltr';
   html = html.replace('<html lang="en">', `<html lang="${lang}" dir="${dir}">`);
 
-  const beacon = (env && env.CF_BEACON_TOKEN) || CF_BEACON_TOKEN;
-  if (beacon && !html.includes('cloudflareinsights.com/beacon')) {
-    const tag = `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token: beacon })}'></script>`;
-    html = html.replace('</head>', '  ' + tag + '\n</head>');
+  if (!html.includes('/analytics/tracker.js')) {
+    html = html.replace('</head>', '  <script src="/analytics/tracker.js" defer></script>\n</head>');
   }
 
   let title = META[lang].title;
@@ -350,7 +344,7 @@ function sitemap(origin) {
 }
 
 function robots(origin) {
-  return `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /watch\nDisallow: /*/watch\n\nSitemap: ${origin}/sitemap.xml\n`;
+  return `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /analytics\nDisallow: /watch\nDisallow: /*/watch\n\nSitemap: ${origin}/sitemap.xml\n`;
 }
 
 function redirect(location, status = 302) {
@@ -358,6 +352,489 @@ function redirect(location, status = 302) {
     status,
     headers: { location, 'cache-control': 'no-store' }
   });
+}
+
+const ANALYTICS_COOKIE = '__Host-vidridge_analytics';
+const VISITOR_COOKIE = '__Host-vridge_vid';
+const VISIT_COOKIE = '__Host-vridge_visit';
+const ANALYTICS_SESSION_SECONDS = 8 * 60 * 60;
+const ANALYTICS_LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const ANALYTICS_LOGIN_MAX_ATTEMPTS = 8;
+const analyticsLoginAttempts = new Map();
+const ANALYTICS_COLLECT_WINDOW_MS = 60 * 1000;
+const ANALYTICS_COLLECT_MAX_EVENTS = 120;
+const analyticsCollectAttempts = new Map();
+
+function base64UrlEncode(bytes) {
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+function base64UrlDecode(value) {
+  const normalized = value.replace(/-/g, '+').replace(/_/g, '/');
+  const binary = atob(normalized + '='.repeat((4 - normalized.length % 4) % 4));
+  return Uint8Array.from(binary, ch => ch.charCodeAt(0));
+}
+
+async function analyticsSigningKey(env) {
+  if (!env || !env.ANALYTICS_SESSION_SECRET) return null;
+  const secret = new TextEncoder().encode(env.ANALYTICS_SESSION_SECRET);
+  if (secret.byteLength < 32) return null;
+  return crypto.subtle.importKey(
+    'raw',
+    secret,
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign', 'verify']
+  );
+}
+
+async function createAnalyticsSession(env) {
+  const key = await analyticsSigningKey(env);
+  if (!key) return null;
+  const payload = base64UrlEncode(new TextEncoder().encode(JSON.stringify({
+    exp: Math.floor(Date.now() / 1000) + ANALYTICS_SESSION_SECONDS
+  })));
+  const signature = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(payload)));
+  return `${payload}.${base64UrlEncode(signature)}`;
+}
+
+async function hasAnalyticsSession(request, env) {
+  const key = await analyticsSigningKey(env);
+  if (!key) return false;
+  const cookie = (request.headers.get('Cookie') || '').split(';')
+    .map(part => part.trim())
+    .find(part => part.startsWith(ANALYTICS_COOKIE + '='));
+  if (!cookie) return false;
+  const token = cookie.slice(ANALYTICS_COOKIE.length + 1);
+  const [payload, signature, extra] = token.split('.');
+  if (!payload || !signature || extra) return false;
+  try {
+    const valid = await crypto.subtle.verify(
+      'HMAC',
+      key,
+      base64UrlDecode(signature),
+      new TextEncoder().encode(payload)
+    );
+    if (!valid) return false;
+    const session = JSON.parse(new TextDecoder().decode(base64UrlDecode(payload)));
+    return Number.isInteger(session.exp) && session.exp > Math.floor(Date.now() / 1000);
+  } catch {
+    return false;
+  }
+}
+
+function analyticsJson(data, status = 200, extraHeaders = {}) {
+  const headers = new Headers({
+    'content-type': 'application/json; charset=utf-8',
+    'cache-control': 'no-store',
+    'x-content-type-options': 'nosniff'
+  });
+  for (const [name, value] of Object.entries(extraHeaders)) {
+    if (name.toLowerCase() === 'set-cookie' && Array.isArray(value)) {
+      for (const cookie of value) headers.append(name, cookie);
+    } else {
+      headers.set(name, value);
+    }
+  }
+  return new Response(JSON.stringify(data), { status, headers });
+}
+
+function analyticsPageHeaders(contentType) {
+  return {
+    'content-type': contentType,
+    'cache-control': 'no-store, private',
+    'content-security-policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+    'referrer-policy': 'no-referrer',
+    'x-content-type-options': 'nosniff'
+  };
+}
+
+async function analyticsAsset(env, request, assetPath, contentType) {
+  const assetUrl = new URL(request.url);
+  assetUrl.pathname = assetPath;
+  const asset = await env.ASSETS.fetch(new Request(assetUrl.toString(), { headers: request.headers }));
+  if (!asset.ok) return new Response('Not found', { status: 404, headers: analyticsPageHeaders('text/plain; charset=utf-8') });
+  return new Response(asset.body, { status: 200, headers: analyticsPageHeaders(contentType) });
+}
+
+function analyticsRequestIp(request) {
+  return request.headers.get('CF-Connecting-IP') || 'unknown';
+}
+
+function analyticsLoginIsLimited(request) {
+  const now = Date.now();
+  if (analyticsLoginAttempts.size > 10000) {
+    for (const [ip, attempt] of analyticsLoginAttempts) {
+      if (attempt.resetAt <= now) analyticsLoginAttempts.delete(ip);
+    }
+    while (analyticsLoginAttempts.size > 10000) {
+      analyticsLoginAttempts.delete(analyticsLoginAttempts.keys().next().value);
+    }
+  }
+  const ip = analyticsRequestIp(request);
+  const current = analyticsLoginAttempts.get(ip);
+  if (!current || current.resetAt <= now) {
+    analyticsLoginAttempts.set(ip, { count: 0, resetAt: now + ANALYTICS_LOGIN_WINDOW_MS });
+    return false;
+  }
+  return current.count >= ANALYTICS_LOGIN_MAX_ATTEMPTS;
+}
+
+function recordAnalyticsLoginFailure(request) {
+  const ip = analyticsRequestIp(request);
+  const current = analyticsLoginAttempts.get(ip);
+  if (current) current.count += 1;
+}
+
+function clearAnalyticsLoginFailures(request) {
+  analyticsLoginAttempts.delete(analyticsRequestIp(request));
+}
+
+async function handleAnalytics(request, env) {
+  const url = new URL(request.url);
+  const pathname = url.pathname;
+  const isApi = pathname.startsWith('/analytics/api/');
+
+  if (pathname === '/analytics/api/collect' && request.method === 'POST') {
+    return collectAnalyticsEvent(request, env);
+  }
+
+  if (pathname === '/analytics/tracker.js' && request.method === 'GET') {
+    return analyticsAsset(env, request, '/analytics/tracker.js', 'text/javascript; charset=utf-8');
+  }
+
+  if (pathname === '/analytics/api/login' && request.method === 'POST') {
+    if (!env || !env.ANALYTICS_ADMIN_USER || !env.ANALYTICS_ADMIN_PASSWORD ||
+        new TextEncoder().encode(env.ANALYTICS_ADMIN_PASSWORD).byteLength < 16 || !await analyticsSigningKey(env)) {
+      return analyticsJson({ error: 'auth_not_configured' }, 503);
+    }
+    if (url.origin !== request.headers.get('Origin')) {
+      return analyticsJson({ error: 'invalid_origin' }, 403);
+    }
+    if (analyticsLoginIsLimited(request)) {
+      return analyticsJson({ error: 'too_many_attempts' }, 429, { 'retry-after': '900' });
+    }
+    let credentials;
+    try {
+      const reader = request.body && request.body.getReader();
+      if (!reader) return analyticsJson({ error: 'invalid_request' }, 400);
+      const chunks = [];
+      let total = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > 2048) {
+          await reader.cancel();
+          return analyticsJson({ error: 'invalid_request' }, 413);
+        }
+        chunks.push(value);
+      }
+      const body = new Uint8Array(total);
+      let offset = 0;
+      for (const chunk of chunks) {
+        body.set(chunk, offset);
+        offset += chunk.byteLength;
+      }
+      credentials = JSON.parse(new TextDecoder().decode(body));
+    } catch {
+      return analyticsJson({ error: 'invalid_request' }, 400);
+    }
+    const suppliedUser = credentials && typeof credentials.username === 'string' ? credentials.username : '';
+    const suppliedPassword = credentials && typeof credentials.password === 'string' ? credentials.password : '';
+    const expectedUser = String(env.ANALYTICS_ADMIN_USER);
+    const expectedPassword = String(env.ANALYTICS_ADMIN_PASSWORD);
+    const userMatches = constantTimeStringEqual(suppliedUser, expectedUser);
+    const passwordMatches = constantTimeStringEqual(suppliedPassword, expectedPassword);
+    if (!userMatches || !passwordMatches) {
+      recordAnalyticsLoginFailure(request);
+      return analyticsJson({ error: 'invalid_credentials' }, 401);
+    }
+    clearAnalyticsLoginFailures(request);
+    const session = await createAnalyticsSession(env);
+    return analyticsJson({ ok: true }, 200, {
+      'set-cookie': `${ANALYTICS_COOKIE}=${session}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${ANALYTICS_SESSION_SECONDS}`
+    });
+  }
+
+  if (pathname === '/analytics/api/logout' && request.method === 'POST') {
+    if (url.origin !== request.headers.get('Origin')) {
+      return analyticsJson({ error: 'invalid_origin' }, 403);
+    }
+    return analyticsJson({ ok: true }, 200, {
+      'set-cookie': `${ANALYTICS_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`
+    });
+  }
+
+  const authenticated = await hasAnalyticsSession(request, env);
+  if (isApi) {
+    if (!authenticated) return analyticsJson({ error: 'unauthorized' }, 401);
+    if (pathname === '/analytics/api/stats' && request.method === 'GET') {
+      return getAnalyticsStats(url, env);
+    }
+    return analyticsJson({ error: 'not_found' }, 404);
+  }
+
+  if (!authenticated) {
+    const loginAssets = {
+      '/analytics/login.css': ['login.css', 'text/css; charset=utf-8'],
+      '/analytics/login.js': ['login.js', 'text/javascript; charset=utf-8']
+    };
+    if (pathname in loginAssets) {
+      const [asset, type] = loginAssets[pathname];
+      return analyticsAsset(env, request, '/analytics/' + asset, type);
+    }
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      return analyticsJson({ error: 'unauthorized' }, 401);
+    }
+    return analyticsAsset(env, request, '/analytics/login.html', 'text/html; charset=utf-8');
+  }
+
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response('Method not allowed', { status: 405, headers: analyticsPageHeaders('text/plain; charset=utf-8') });
+  }
+  const assets = {
+    '/analytics/dashboard.css': ['dashboard.css', 'text/css; charset=utf-8'],
+    '/analytics/dashboard.js': ['dashboard.js', 'text/javascript; charset=utf-8']
+  };
+  if (pathname in assets) {
+    const [asset, type] = assets[pathname];
+    return analyticsAsset(env, request, '/analytics/' + asset, type);
+  }
+  return analyticsAsset(env, request, '/analytics/dashboard.html', 'text/html; charset=utf-8');
+}
+
+function constantTimeStringEqual(a, b) {
+  const left = new TextEncoder().encode(a);
+  const right = new TextEncoder().encode(b);
+  let diff = left.length ^ right.length;
+  const length = Math.max(left.length, right.length);
+  for (let i = 0; i < length; i++) diff |= (left[i] || 0) ^ (right[i] || 0);
+  return diff === 0;
+}
+
+function analyticsEventIsLimited(request) {
+  const now = Date.now();
+  if (analyticsCollectAttempts.size > 10000) {
+    for (const [ip, attempt] of analyticsCollectAttempts) {
+      if (attempt.resetAt <= now) analyticsCollectAttempts.delete(ip);
+    }
+    while (analyticsCollectAttempts.size > 10000) {
+      analyticsCollectAttempts.delete(analyticsCollectAttempts.keys().next().value);
+    }
+  }
+  const ip = analyticsRequestIp(request);
+  const current = analyticsCollectAttempts.get(ip);
+  if (!current || current.resetAt <= now) {
+    analyticsCollectAttempts.set(ip, { count: 1, resetAt: now + ANALYTICS_COLLECT_WINDOW_MS });
+    return false;
+  }
+  current.count += 1;
+  return current.count > ANALYTICS_COLLECT_MAX_EVENTS;
+}
+
+function requestCookie(request, name) {
+  const prefix = name + '=';
+  const part = (request.headers.get('Cookie') || '').split(';').map(value => value.trim()).find(value => value.startsWith(prefix));
+  return part ? part.slice(prefix.length) : '';
+}
+
+function validAnalyticsId(value) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
+function parseAnalyticsClient(userAgent) {
+  const ua = userAgent || '';
+  let device = 'Desktop';
+  if (/ipad|tablet/i.test(ua)) device = 'Tablet';
+  else if (/mobile|iphone|ipod|android/i.test(ua)) device = 'Mobile';
+
+  let operatingSystem = 'Other';
+  if (/windows/i.test(ua)) operatingSystem = 'Windows';
+  else if (/iphone|ipad|ipod/i.test(ua)) operatingSystem = 'iOS';
+  else if (/android/i.test(ua)) operatingSystem = 'Android';
+  else if (/macintosh|mac os x/i.test(ua)) operatingSystem = 'macOS';
+  else if (/linux/i.test(ua)) operatingSystem = 'Linux';
+
+  let browser = 'Other';
+  if (/edg\//i.test(ua)) browser = 'Edge';
+  else if (/opr\/|opera/i.test(ua)) browser = 'Opera';
+  else if (/firefox\//i.test(ua)) browser = 'Firefox';
+  else if (/chrome\//i.test(ua) && !/chromium/i.test(ua)) browser = 'Chrome';
+  else if (/safari\//i.test(ua) && !/chrome\//i.test(ua)) browser = 'Safari';
+
+  return { device, browser, operatingSystem };
+}
+
+async function collectAnalyticsEvent(request, env) {
+  const url = new URL(request.url);
+  if (url.origin !== request.headers.get('Origin')) return analyticsJson({ error: 'invalid_origin' }, 403);
+  if (!env || !env.ANALYTICS_DB) return analyticsJson({ error: 'analytics_not_configured' }, 503);
+  if (analyticsEventIsLimited(request)) return analyticsJson({ error: 'rate_limited' }, 429);
+
+  const contentType = request.headers.get('Content-Type') || '';
+  if (!contentType.toLowerCase().startsWith('application/json')) return analyticsJson({ error: 'invalid_content_type' }, 415);
+
+  let payload;
+  try {
+    const reader = request.body && request.body.getReader();
+    if (!reader) return analyticsJson({ error: 'invalid_request' }, 400);
+    const chunks = [];
+    let total = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > 2048) {
+        await reader.cancel();
+        return analyticsJson({ error: 'invalid_request' }, 413);
+      }
+      chunks.push(value);
+    }
+    const body = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      body.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    payload = JSON.parse(new TextDecoder().decode(body));
+  } catch {
+    return analyticsJson({ error: 'invalid_request' }, 400);
+  }
+
+  if (!payload || typeof payload.path !== 'string' || payload.path.length > 1024) {
+    return analyticsJson({ error: 'invalid_event' }, 400);
+  }
+  let page;
+  try {
+    page = new URL(payload.path, url.origin);
+  } catch {
+    return analyticsJson({ error: 'invalid_event' }, 400);
+  }
+  if (page.origin !== url.origin || !page.pathname.startsWith('/') ||
+      page.pathname.startsWith('/analytics') || page.pathname.startsWith('/api/')) {
+    return analyticsJson({ error: 'invalid_event' }, 400);
+  }
+
+  const now = Date.now();
+  let visitorId = requestCookie(request, VISITOR_COOKIE);
+  let visitId = requestCookie(request, VISIT_COOKIE);
+  const setCookies = [];
+  if (!validAnalyticsId(visitorId)) {
+    visitorId = crypto.randomUUID();
+    setCookies.push(`${VISITOR_COOKIE}=${visitorId}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=31536000`);
+  }
+  if (!validAnalyticsId(visitId)) {
+    visitId = crypto.randomUUID();
+  }
+  setCookies.push(`${VISIT_COOKIE}=${visitId}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=1800`);
+
+  const referer = typeof payload.referrer === 'string' ? payload.referrer.slice(0, 2048) : '';
+  let referrerHost = '';
+  try {
+    const refererUrl = new URL(referer);
+    if (refererUrl.protocol === 'http:' || refererUrl.protocol === 'https:') {
+      referrerHost = refererUrl.hostname.toLowerCase() === url.hostname.toLowerCase()
+        ? '' : refererUrl.hostname.toLowerCase().slice(0, 255);
+    }
+  } catch {}
+
+  const { device, browser, operatingSystem } = parseAnalyticsClient(request.headers.get('User-Agent'));
+  const country = request.cf && typeof request.cf.country === 'string' && /^[A-Z]{2}$/.test(request.cf.country)
+    ? request.cf.country : 'Unknown';
+  try {
+    await env.ANALYTICS_DB.prepare(
+      'INSERT INTO analytics_events (created_at, visitor_id, visit_id, path, referrer_host, country, device, browser, operating_system) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    ).bind(now, visitorId, visitId, page.pathname.slice(0, 512), referrerHost, country, device, browser, operatingSystem).run();
+  } catch (error) {
+    console.error('Analytics event write failed:', error);
+    return analyticsJson({ error: 'analytics_write_failed' }, 500);
+  }
+
+  return analyticsJson({ ok: true }, 202, {
+    'set-cookie': setCookies,
+    'access-control-allow-origin': url.origin,
+    'vary': 'Origin'
+  });
+}
+
+async function getAnalyticsStats(url, env) {
+  if (!env || !env.ANALYTICS_DB) return analyticsJson({ error: 'analytics_not_configured' }, 503);
+  const days = url.searchParams.get('range') === '30d' ? 30 : 7;
+  const endAt = Date.now();
+  const today = new Date(endAt);
+  today.setUTCHours(0, 0, 0, 0);
+  const startAt = today.getTime() - (days - 1) * 86400000;
+  const realtimeAt = endAt - 5 * 60000;
+  const db = env.ANALYTICS_DB;
+  const query = (sql, ...values) => db.prepare(sql).bind(...values).all();
+  try {
+    const [totalsResult, dailyResult, pagesResult, sourcesResult, countriesResult, devicesResult, browsersResult, systemsResult, realtimeResult] = await Promise.all([
+      query(`SELECT COUNT(*) AS pageviews,
+        COUNT(DISTINCT visitor_id) AS visitors,
+        COUNT(DISTINCT visit_id) AS visits,
+        COALESCE(SUM(CASE WHEN visit_pages = 1 THEN 1 ELSE 0 END), 0) AS bounces
+        FROM (
+          SELECT visitor_id, visit_id, COUNT(*) OVER (PARTITION BY visit_id) AS visit_pages
+          FROM analytics_events WHERE created_at BETWEEN ? AND ?
+        )`, startAt, endAt),
+      query(`SELECT date(created_at / 1000, 'unixepoch') AS day,
+        COUNT(*) AS pageviews, COUNT(DISTINCT visitor_id) AS visitors
+        FROM analytics_events WHERE created_at BETWEEN ? AND ?
+        GROUP BY day ORDER BY day`, startAt, endAt),
+      query(`SELECT path AS name, COUNT(*) AS pageviews
+        FROM analytics_events WHERE created_at BETWEEN ? AND ?
+        GROUP BY path ORDER BY pageviews DESC LIMIT 8`, startAt, endAt),
+      query(`SELECT COALESCE(NULLIF(referrer_host, ''), 'Direct') AS name, COUNT(*) AS pageviews
+        FROM analytics_events WHERE created_at BETWEEN ? AND ?
+        GROUP BY name ORDER BY pageviews DESC LIMIT 8`, startAt, endAt),
+      query(`SELECT country AS name, COUNT(*) AS pageviews
+        FROM analytics_events WHERE created_at BETWEEN ? AND ?
+        GROUP BY country ORDER BY pageviews DESC LIMIT 8`, startAt, endAt),
+      query(`SELECT device AS name, COUNT(*) AS pageviews
+        FROM analytics_events WHERE created_at BETWEEN ? AND ?
+        GROUP BY device ORDER BY pageviews DESC LIMIT 5`, startAt, endAt),
+      query(`SELECT browser AS name, COUNT(*) AS pageviews
+        FROM analytics_events WHERE created_at BETWEEN ? AND ?
+        GROUP BY browser ORDER BY pageviews DESC LIMIT 5`, startAt, endAt),
+      query(`SELECT operating_system AS name, COUNT(*) AS pageviews
+        FROM analytics_events WHERE created_at BETWEEN ? AND ?
+        GROUP BY operating_system ORDER BY pageviews DESC LIMIT 5`, startAt, endAt),
+      query(`SELECT COUNT(DISTINCT visitor_id) AS active
+        FROM analytics_events WHERE created_at >= ?`, realtimeAt)
+    ]);
+    const totals = totalsResult.results[0] || {};
+    const dailyByDate = new Map((dailyResult.results || []).map(row => [row.day, row]));
+    const daily = [];
+    for (let offset = days - 1; offset >= 0; offset--) {
+      const date = new Date(today.getTime() - offset * 86400000).toISOString().slice(0, 10);
+      const row = dailyByDate.get(date);
+      daily.push({ day: date, pageviews: row ? row.pageviews : 0, visitors: row ? row.visitors : 0 });
+    }
+    const visitors = Number(totals.visitors) || 0;
+    const visits = Number(totals.visits) || 0;
+    return analyticsJson({
+      pageviews: Number(totals.pageviews) || 0,
+      visitors,
+      visits,
+      bounces: Number(totals.bounces) || 0,
+      bounceRate: visits ? (Number(totals.bounces) || 0) / visits : 0,
+      activeVisitors: Number(realtimeResult.results[0] && realtimeResult.results[0].active) || 0,
+      range: `${days}d`,
+      daily,
+      pages: pagesResult.results || [],
+      sources: sourcesResult.results || [],
+      countries: countriesResult.results || [],
+      devices: devicesResult.results || [],
+      browsers: browsersResult.results || [],
+      operatingSystems: systemsResult.results || []
+    });
+  } catch (error) {
+    console.error('Analytics report query failed:', error);
+    return analyticsJson({ error: 'analytics_query_failed' }, 500);
+  }
 }
 
 function json(data, status = 200) {
@@ -500,7 +977,9 @@ const SECURITY_HEADERS = {
 
 function secure(res) {
   const headers = new Headers(res.headers);
-  for (const [k, v] of Object.entries(SECURITY_HEADERS)) headers.set(k, v);
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) {
+    if (!headers.has(k)) headers.set(k, v);
+  }
   return new Response(res.body, {
     status: res.status,
     statusText: res.statusText,
@@ -555,7 +1034,7 @@ async function handle(request, env, ctx) {
     if (!isLocalOrIp) {
       let target = host;
       if (host.startsWith('www.')) target = host.slice(4);
-      if (!pathname.startsWith('/api/') && host.endsWith('.workers.dev') && !CANONICAL_HOST.endsWith('.workers.dev')) {
+      if (!pathname.startsWith('/api/') && !pathname.startsWith('/analytics') && host.endsWith('.workers.dev') && !CANONICAL_HOST.endsWith('.workers.dev')) {
         target = CANONICAL_HOST;
       }
       if (url.protocol === 'http:' || target !== host) {
@@ -565,6 +1044,10 @@ async function handle(request, env, ctx) {
 
     if (pathname === '/api/extract' || pathname === '/api/extract/') {
       return onRequest({ request, env, ctx });
+    }
+
+    if (pathname === '/analytics' || pathname.startsWith('/analytics/')) {
+      return handleAnalytics(request, env);
     }
 
     if (pathname === '/api/contact' || pathname === '/api/contact/') {
